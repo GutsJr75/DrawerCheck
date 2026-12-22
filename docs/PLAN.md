@@ -259,6 +259,10 @@ continues to use only the Python standard library at runtime.
      the source for money and bank matching. Tests execute the same SQL
      through the runner and cover the September 21 mismatch, September 25
      unknown, delayed deposits, and exact totals above SQLite's integer range.
+     The review follow-up checks ambiguous and unexpected entries, bank-only
+     dates, and unreconciled input. If saved evidence has multiple qualifying
+     leads for one date, the command names the date and asks for a fresh
+     reconciliation.
    - **Later block:** add the rolling shortage query with deterministic
      ordering and the existing history-window semantics.
 3. **Test a weekday pattern on a separate fictional dataset.**

@@ -1930,3 +1930,19 @@ Verification: imported and reconciled the existing demo in a fresh database.
 It returned 52 balanced, six short, one over, and one incomplete shift,
 with 18 review leads. Local pytest passed 828 tests and skipped 14 opt-in
 browser cases. Both Ruff checks passed.
+
+## 2026-12-22: Deposit analysis review follow-up
+
+- Added a date-specific CLI error for conflicting saved deposit leads and
+  tests for ambiguous and unexpected entries, bank-only dates, and missing
+  reconciliation results. The README explains how to run the packaged SQL
+  and which kind of balance it checks.
+- Learned that a staging constraint protects the query from duplicate
+  evidence, while a separate validation message tells the user how to
+  regenerate that evidence.
+- Interview question: How would you detect a broken reporting invariant
+  before joining data at different levels of detail?
+
+Verification: all six focused analytics tests passed. The full suite
+passed 831 tests and skipped 14 opt-in browser cases. Both Ruff checks and
+`git diff --check` passed.

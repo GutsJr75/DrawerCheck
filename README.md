@@ -274,8 +274,9 @@ drawercheck analyze-deposits --db portfolio-demo.db
 ```
 
 The JSON output shows deposit review leads for days when every drawer was
-within tolerance. It also shows days with drawer records whose expected
-deposit could not be calculated.
+within variance tolerance. Data-integrity leads, such as an invalid closing
+time, can still apply. The output also shows days with drawer records whose
+expected deposit could not be calculated.
 
 | Business date | Drawers within tolerance | Finding | Expected | Recorded |
 | --- | ---: | --- | ---: | ---: |
@@ -284,8 +285,9 @@ deposit could not be calculated.
 | September 25, 2026 | 1 of 2 | Expected deposit unknown because a cash count is missing | Unknown | Unknown |
 
 The runner loads the completed report and stages one row per shift, one row
-per report date, and at most one saved deposit review lead per business
-date in memory. The query groups shifts before joining by business date.
+per report date, and at most one saved deposit review lead per business date.
+Run the SQL through `analyze-deposits`, which builds those tables in memory.
+The query groups shifts before joining by business date.
 The bank posting date comes from the saved matching evidence and can differ
 from the business date. An ambiguous match or a missing entry leaves the
 recorded amount and difference unknown. Bank-only dates are outside the

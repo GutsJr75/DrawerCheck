@@ -105,6 +105,10 @@ REPORT_DATABASE_OUTPUT = (
     "The report output must not replace the database or its SQLite sidecar files."
 )
 REPORT_MIXED_POLICIES = "Saved results use different settings. Run 'drawercheck reconcile' for the full range again."
+DUPLICATE_DEPOSIT_REVIEW_LEADS = (
+    "Saved results contain more than one deposit review lead for {date}. "
+    "Run 'drawercheck reconcile' again, then retry the analysis."
+)
 REPORT_WRITTEN = "{format} report written: {path}"
 RECONCILED = (
     "Reconciled {shifts} shifts from {start} to {end}; saved {flags} review flags."
