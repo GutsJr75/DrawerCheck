@@ -336,8 +336,9 @@ M10 block 2 replaces the M8 facts line with one surface slip, using the shared
 torn tape edge and the label "Full run". Its headline reads "9 of 60 drawers
 have leads to check." Supporting text distinguishes 16 drawer leads from two
 whole-day leads on two dates. A ruled line separates "51 drawers with no leads"
-and "No leads found by these checks." The green tick has exactly that limited
-meaning; a small difference within tolerance can have no lead. Zero drawers
+from the lead totals. The tick refers only to drawers with no leads.
+A separate status table counts balanced, short, over, missing records and
+still open drawers. A drawer can balance and still need a record checked. Zero drawers
 uses "No drawers in this run." Singular/plural wording uses the response counts.
 
 Keep the date range directly under Results and get every calendar label,
@@ -345,7 +346,8 @@ including the weekday and year, from Python's shared `labels.dates` map.
 The full-run summary stays unchanged under filters. Detailed lead and severity
 counts are in a closed disclosure below the review area, outside this slip.
 
-At 960 px and above, the review list fills the main column and filters,
+At 960 px and above with more than 55rem of space for Results, the review
+list fills the main column and filters,
 secondary report downloads, and level definitions occupy a 19rem side column.
 Below that width, stack filters, review list, downloads, and definitions in
 that order. There is only one set of controls. DOM and keyboard order put
@@ -365,14 +367,19 @@ Nested rows retain each lead's own level, title, and unchanged Python message.
 A shared `leadRow` helper serves grouped Results and the existing Drawer
 lead lists. Drawer details retains rule codes, with its header supplying date
 and drawer context rather than repeating that context on every row. Results
-omits drawer rule codes; whole-day leads keep theirs in native disclosures.
+uses one native disclosure per drawer or date for lead messages and rule
+codes. The linked drawer title, difference, status and overall priority stay
+visible. When both kinds of leads are present, section buttons move focus
+between headings without changing the active filter URL.
 Whole-day groups link to that date's drawers once, and bank-only dates get no
 invented drawer links.
 
 Filter individual leads before grouping. Keep the full-run drawer order and
 highest overall level when showing matching leads, even when a Note belongs
 to a Needs review drawer. Filtered headings say Matching drawers and Whole-day
-leads without counts. Full run stays unchanged. With no leads, hide the queue
+leads without section counts. If the level filter hides some of a drawer's
+leads, its disclosure reports the visible count out of the total.
+Full run stays unchanged. With no leads, hide the queue
 heading and filters but retain the qualified message, downloads, and all drawers.
 
 The sidebar headings are Show, Keep a copy, and What the levels mean. Below the

@@ -98,34 +98,40 @@ drawercheck analyze-deposits --db demo.db
             <a href="{{ source }}/docs/CASE_STUDY.md">Read the case study</a></figcaption>
         </figure>
       </div>
-      <div class="table-scroll" role="region" tabindex="0" aria-labelledby="weekday-caption">
-        <table class="data-table">
-          <caption id="weekday-caption">Only two of 14 groups changed</caption>
-          <thead>
-            <tr>
-              <th scope="col">Shift group</th>
-              <th scope="col" class="number">Counted</th>
-              <th scope="col" class="number">Short</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in example.weekdays %}
-            <tr>
-              <th scope="row">{{ row.group }} <span>{{ row.variant }}</span></th>
-              <td class="number">{{ row.known }} / {{ row.imported }}</td>
-              <td class="number">{{ row.short }} / {{ row.known }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+      <div class="finding">
+        <div>
+          <div class="table-scroll" role="region" tabindex="0" aria-labelledby="weekday-caption">
+            <table class="data-table">
+              <caption id="weekday-caption">Only two of 14 groups changed</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Shift group</th>
+                  <th scope="col" class="number">Counted</th>
+                  <th scope="col" class="number">Short</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in example.weekdays %}
+                <tr>
+                  <th scope="row">{{ row.group }} <span>{{ row.variant }}</span></th>
+                  <td class="number">{{ row.known }} / {{ row.imported }}</td>
+                  <td class="number">{{ row.short }} / {{ row.known }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">Counted shows closed shifts with both cash counts and register totals out of all imported shifts.
+            Short uses only those closed shifts.
+            The rate per $1,000 also requires positive cash sales.</p>
+        </div>
+        <div>
+          <h3>Why were there no repeat alerts?</h3>
+          <p>All six shortages exceeded $5. They alternated between two cashier IDs,
+            falling 14 shifts apart in each history. Each ten-shift window contained
+            at most one. Grouping by register and weekday revealed the pattern.</p>
+        </div>
       </div>
-      <p class="hint">Counted shows closed shifts with both cash counts and register totals out of all imported shifts.
-        Short uses only those closed shifts.
-        The rate per $1,000 also requires positive cash sales.</p>
-      <p><strong>Why were there no repeat alerts?</strong> All six shortages exceeded $5.
-        They alternated between two cashier IDs, falling 14 shifts apart in each history.
-        Each ten-shift window contained at most one. Grouping by register and weekday
-        revealed the pattern.</p>
       {% call method('weekday patterns', 'weekday_shortages.sql') -%}
 drawercheck weekday-data --out pair --seed 42
 drawercheck import --dir pair/control --db control.db

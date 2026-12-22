@@ -262,7 +262,7 @@ def test_start_tape_matches_the_demo_calculation(client) -> None:
         f"{labels['severities'][worst]}",
     }
     registers = {item["shift"]["register_id"] for item in payload["shifts"]}
-    sentence = f"{payload['summary']['drawers_checked']} demo shifts on two registers"
+    sentence = f"{payload['summary']['drawers_checked']} demo shifts"
     assert sentence in text and len(registers) == 2
     queries = list((PACKAGE / "sql" / "analytics").glob("*.sql"))
     assert f"{len(queries)} SQL queries" in text

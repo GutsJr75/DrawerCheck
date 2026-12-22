@@ -387,16 +387,25 @@
       element("strong", "lead-title", labels.rules[flag.rule_code] ?? flag.rule_code),
       element("p", "lead-message", flag.message),
     );
-    if (scope === "day") {
-      const detail = element("details", "help rule-detail");
-      detail.append(element("summary", "", leadList.dataset.ruleLabel), element("p", "", flag.rule_code));
-      content.append(detail);
-    } else if (scope === "drawer") {
-      content.append(element("p", "lead-meta", flag.limit_text),
-        element("p", "lead-meta", fill(leadList.dataset.ruleTemplate, { code: flag.rule_code })));
-    }
+    if (scope === "drawer") content.append(element("p", "lead-meta", flag.limit_text));
+    content.append(element("p", "lead-meta", fill(leadList.dataset.ruleTemplate, { code: flag.rule_code })));
     row.append(levelLabel(flag.severity, labels), content);
     return row;
+  }
+
+  function leadDetails(flags, context, overall = flags) {
+    const detail = element("details", "lead-details");
+    const summary = element("summary");
+    const labels = leadList.dataset;
+    const count = flags.length === overall.length
+      ? `${flags.length} ${flags.length === 1 ? labels.lead : labels.leads}`
+      : fill(labels.subset, { shown: flags.length, total: overall.length });
+    summary.append(levelLabel(worstSeverity(overall)), ` ${count}`,
+      element("span", "visually-hidden", ` ${context}`));
+    const leads = element("ul", "group-leads");
+    leads.append(...flags.map(flag => leadRow(flag, "group")));
+    detail.append(summary, leads);
+    return detail;
   }
 
   function drawerGroup(code, flags) {
@@ -411,35 +420,44 @@
     open.append(element("span", "visually-hidden", ` ${code}`));
     title.append(open);
     const about = element("div");
-    about.append(title, element("p", "lead-meta", fill(leadList.dataset.drawerTemplate, { code })),
-      levelLabel(worstSeverity(drawerGroups.get(code))));
+    about.append(title, element("p", "lead-meta", fill(leadList.dataset.drawerTemplate, { code })));
     const outcome = element("p", "group-outcome");
     outcome.append(
-      element("span", "hint", leadList.dataset.difference),
+      element("span", "visually-hidden", leadList.dataset.difference),
       element("strong", /^-?\$/.test(item.variance_amount) ? "money" : "", item.variance_amount),
       element("span", "", results.labels.statuses[item.status]),
     );
     heading.append(about, outcome);
-    const leads = element("ul", "group-leads");
-    leads.append(...flags.map(flag => leadRow(flag, "group")));
-    row.append(heading, leads);
+    row.append(heading, leadDetails(flags, code, drawerGroups.get(code)));
     return row;
   }
 
   function dayGroup(date, flags) {
     const row = element("li", "drawer-group");
     row.dataset.day = date;
-    row.append(element("h4", "", formatDate(date)));
-    const leads = element("ul", "group-leads");
-    leads.append(...flags.map(flag => leadRow(flag, "day")));
-    row.append(leads);
+    const detail = leadDetails(flags, formatDate(date));
+    const first = flags[0].rule_code;
+    row.append(element("h4", "", formatDate(date)),
+      element("p", "lead-meta", results.labels.rules[first] ?? first), detail);
     const codes = shiftsByDate.get(date) ?? [];
     if (codes.length) {
       const drawers = element("p", "lead-drawers", `${fill(leadList.dataset.dayDrawers, { date: formatDate(date) })} `);
       drawers.append(...codes.map(code => link(code, drawerAddress(code))));
-      row.append(drawers);
+      detail.append(drawers);
     }
     return row;
+  }
+
+  // Keep the current filter hash when moving within Results.
+  function jump(from, to, label) {
+    const button = element("button", "lead-jump", label);
+    button.type = "button";
+    to.tabIndex = -1;
+    button.addEventListener("click", () => {
+      to.focus();
+      to.scrollIntoView();
+    });
+    from.after(button);
   }
 
   function renderGroups(shown, filtered) {
@@ -448,6 +466,7 @@
     const ordered = [...drawerGroups.keys()].filter(code => matching.has(code));
     reviewOrder = ordered;
     leadList.replaceChildren();
+    let firstDrawer, firstDay;
     function section(label, rows, count, unit) {
       if (!rows.length) return;
       const panel = element("div", "lead-section");
@@ -457,7 +476,11 @@
       }));
       const list = element("ol", "group-list");
       list.append(...rows);
-      panel.append(title, list);
+      if (rows[0].dataset.day) firstDay = title;
+      else firstDrawer ??= title;
+      const header = element("div", "group-heading");
+      header.append(title);
+      panel.append(header, list);
       leadList.append(panel);
     }
     const dayRows = [...days].sort(([first], [second]) => first.localeCompare(second)).map(([date, flags]) => dayGroup(date, flags));
@@ -472,6 +495,10 @@
           results.summary.drawers_by_highest_severity[severity], "drawers");
         if (severity === "review") section(leadList.dataset.wholeDay, dayRows, results.summary.whole_day_lead_days, "dates");
       }
+    }
+    if (firstDrawer && firstDay) {
+      jump(firstDrawer, firstDay, leadList.dataset.toDays);
+      jump(firstDay, firstDrawer, leadList.dataset.toDrawers);
     }
   }
 
@@ -491,6 +518,14 @@
       const label = number.nextElementSibling;
       number.textContent = count.toLocaleString("en-US");
       label.textContent = count === 1 ? label.dataset.one : label.dataset.many;
+    }
+    const counts = document.querySelector("#status-counts tbody");
+    counts.replaceChildren();
+    for (const status of ["balanced", "short", "over", "incomplete", "open"]) {
+      const row = counts.insertRow();
+      const label = element("th", "", results.labels.statuses[status]);
+      label.scope = "row";
+      row.append(label, element("td", "money", summary.drawers_by_status[status].toLocaleString("en-US")));
     }
     severityChips.replaceChildren(
       ...severityOrder.map((severity, index) => {

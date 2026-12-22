@@ -121,6 +121,12 @@ def _run_page_script(script: str, browser: str) -> None:
 
 
 @pytest.mark.parametrize("browser", ["chrome", "webkit"])
+def test_results_summary_filters_and_lead_navigation(browser: str) -> None:
+    """Full-run totals remain stable while readers inspect and filter grouped leads."""
+    _run_page_script("results.cjs", browser)
+
+
+@pytest.mark.parametrize("browser", ["chrome", "webkit"])
 def test_close_a_drawer_messages_follow_the_choices(browser: str) -> None:
     """Hidden fields lose their messages; choice messages are tied to their controls."""
     _run_page_script("close_drawer.cjs", browser)

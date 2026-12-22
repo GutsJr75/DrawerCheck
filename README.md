@@ -70,12 +70,15 @@ worth checking, not findings about a person.
 
 ![Drawer outcome, calculation tape, and count sheet showing a twenty-dollar shortage](docs/screenshots/2026-10-28-m10-block7/2026-10-28-m10-block7-drawer-drawer-fixed-chrome-light-1280.png)
 
-The Results page groups the example's 18 leads by drawer and date:
+Results groups the 18 leads by drawer and date. Of 60 drawers, 52 balanced
+and 51 had no individual leads. On September 27, register R2 was within
+tolerance but its closing time needed review. Expand the lead count to
+read the explanation or select the register to see the calculation.
 
-![Results grouping 18 leads into nine drawers and two whole-day dates](docs/screenshots/2026-10-28-m10-block7/2026-10-28-m10-block7-results-results-fixed-chrome-light-1280.png)
+![Results showing drawer status separately from review leads](docs/screenshots/2026-12-22-analytics-block3/2026-12-22-analytics-block3-results-chromium-light-1280.png)
 
-Both pictures were captured locally in Chrome on 2026-10-28 in light mode,
-before the small layout fixes of November 3. The downloadable HTML report
+The drawer image is from local Chrome on 2026-10-28. The Results image is
+from local Chromium on 2026-12-22. The downloadable HTML report
 has its own layout. The [screenshot timeline](docs/screenshots/README.md)
 shows Start, upload guidance, narrow screens, dark mode, and later fixes.
 

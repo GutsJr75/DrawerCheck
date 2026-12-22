@@ -2,6 +2,10 @@
 
 ## Where things stand
 
+- **Analytics UI Block 3 complete locally (2026-12-22).** Results separates
+  drawer status from review leads. Start and Analytics now use consistent
+  column spacing. [Screenshots](screenshots/2026-12-22-analytics-block3/)
+
 - **Analytics UI Block 2 complete locally (2026-12-22).** Start gives
   the example and analytics priority. Uploads and manual entry stay
   directly accessible. [Start and report screenshots](screenshots/2026-12-22-analytics-block2/)
@@ -373,9 +377,12 @@ one.
    narrow screens. The facts stack at large text sizes. The weekday table
    is narrower, with a clearer description of eligible shifts. Fixed a
    narrow count sheet overflow found in Chromium at 200% text.
-3. **Next.** Separate variance counts from review leads in Results. Improve scanning,
-   section navigation and the Level filter.
-4. Check the combined flow in Chrome and WebKit, including narrow screens,
+3. **Complete locally.** Python counts the five drawer statuses separately
+   from review leads. Native disclosures keep the difference, drawer status
+   and overall priority visible. Buttons move focus between sections without
+   replacing the filter URL. Start uses equal fact columns and more space
+   between steps. Analytics pairs the weekday table with its interpretation.
+4. **Next.** Check the combined flow in Chrome and WebKit, including narrow screens,
    enlarged text and the hosted site after deployment.
 
 ## Working agreement

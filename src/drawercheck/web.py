@@ -344,10 +344,12 @@ def _summary(report: ReportData) -> dict:
         for result in report.shifts
         if result.flags
     )
+    statuses = Counter(result.status for result in report.shifts)
     affected = sum(drawers.values())
     whole_day = [flag for flag in report.flags if flag.shift_id is None]
     return {
         "drawers_checked": len(report.shifts),
+        "drawers_by_status": {key: statuses[key] for key in STATUS_LABELS},
         "drawers_needing_review": drawers["review"],
         "drawers_with_leads": affected,
         "drawers_without_leads": len(report.shifts) - affected,

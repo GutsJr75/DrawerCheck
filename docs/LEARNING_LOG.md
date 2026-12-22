@@ -2140,3 +2140,21 @@ The seventh verified downloads before browser policy blocked opening a
 local file URL. A separate offline check loaded the downloaded HTML into
 the page and passed, including print styles. Opening the file directly,
 WebKit and the hosted changes remain unverified.
+
+## 2026-12-22: Analytics UI, Block 3
+
+- Added Python status counts, expandable leads, section navigation and
+  a Level grid. Aligned the Start facts, process steps and Analytics columns.
+- Learned why the full-run priority and filtered count need separate labels.
+  Filtering for Notes shows one of the two leads for September 3 on R1.
+  The drawer keeps its overall Needs review priority.
+- Interview question: How would you test that a date or level filter leaves
+  the full-run counts and drawer review order intact?
+
+The default suite passed 856 tests and skipped 16 opt-in browser cases.
+Both Ruff checks passed. Seven browser cases passed separately using
+system Chromium, including keyboard navigation and the new Results test.
+WebKit, the direct local-file check and hosted verification remain pending.
+The local demo matched its response across 48 date and level combinations.
+Start, Analytics and Results fit at nine widths from 320 to 1,280 px with
+100%, 125%, 150% and 200% text. CSS and JavaScript total 87,277 bytes.

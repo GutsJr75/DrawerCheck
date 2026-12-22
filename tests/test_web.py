@@ -131,6 +131,7 @@ def test_screen_fields_match_cli_results(app, tmp_path: Path) -> None:
     with app.test_client() as client:
         payload = client.post("/api/demo").get_json()
     severities = Counter(flag.severity for flag in report.flags)
+    statuses = Counter(result.status for result in report.shifts)
     assert payload["summary"] == {
         "drawers_with_leads": 9,
         "drawers_without_leads": 51,
@@ -139,6 +140,7 @@ def test_screen_fields_match_cli_results(app, tmp_path: Path) -> None:
         "whole_day_leads_total": 2,
         "whole_day_lead_days": 2,
         "drawers_checked": len(report.shifts),
+        "drawers_by_status": {key: statuses[key] for key in web.STATUS_LABELS},
         "drawers_needing_review": len(
             {
                 flag.shift_id
@@ -169,6 +171,13 @@ def test_screen_fields_match_cli_results(app, tmp_path: Path) -> None:
         "whole_day_leads_total": 2,
         "whole_day_lead_days": 2,
         "drawers_checked": 60,
+        "drawers_by_status": {
+            "balanced": 52,
+            "short": 6,
+            "over": 1,
+            "incomplete": 1,
+            "open": 0,
+        },
         "drawers_needing_review": 4,
         "leads_total": 18,
         "leads_by_severity": {"info": 4, "warn": 7, "review": 7},
@@ -220,6 +229,18 @@ def test_screen_fields_match_cli_results(app, tmp_path: Path) -> None:
     assert all("label" not in key for flag in payload["flags"] for key in flag)
 
 
+def test_status_counts_distinguish_open_and_missing_records(worked_shift) -> None:
+    """Two unavailable differences can have different reasons."""
+    shifts = (
+        ShiftResult(replace(worked_shift, closed_at=None), None, None, None, "open"),
+        ShiftResult(worked_shift, 0, None, None, "incomplete"),
+    )
+    report = ReportData("2026-09-03", "2026-09-03", "", Config(), shifts, (), (), ())
+    counts = web._summary(report)["drawers_by_status"]
+    assert counts["open"] == counts["incomplete"] == 1
+    assert sum(counts.values()) == 2
+
+
 @pytest.mark.parametrize("case", ["empty", "clean", "notes", "mixed", "day-only"])
 def test_summary_counts_keep_drawers_leads_and_days_separate(
     worked_shift, case: str
@@ -242,6 +263,8 @@ def test_summary_counts_keep_drawers_leads_and_days_separate(
     )
     report = ReportData("2026-09-03", "2026-09-04", "", Config(), shifts, flags, (), ())
     summary = web._summary(report)
+    assert summary["drawers_by_status"]["balanced"] == len(shifts)
+    assert sum(summary["drawers_by_status"].values()) == len(shifts)
     affected = int(bool(own))
     assert summary["drawers_with_leads"] == affected
     assert summary["drawers_without_leads"] == len(shifts) - affected
