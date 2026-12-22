@@ -1895,3 +1895,21 @@ Local pytest on Python 3.12.14 passed 825 tests with 14 opt-in browser cases
 skipped. Both Ruff checks passed. The public M11 flow is the next block.
 [Repair run](https://github.com/GutsJr75/DrawerCheck/actions/runs/41965835030)
 [Main run](https://github.com/GutsJr75/DrawerCheck/actions/runs/45525912324)
+
+## 2026-12-22: Portfolio Step 2, Block 1
+
+- Built an offline `analyze-deposits` command. A packaged SQL query groups
+  drawer outcomes by date and joins the report's expected deposits and saved
+  review leads. It includes incomplete days so unknown cash stays visible.
+- Learned that a daily cash total can exceed SQLite's integer range even if
+  each input fits. The Python-calculated cents travel through this query as
+  decimal strings to preserve their exact value.
+- Interview question: How does aggregating the shift rows before the join
+  keep one day's bank evidence from appearing once for each drawer?
+
+Verification: 828 tests passed and 14 opt-in browser tests skipped. Both
+Ruff checks passed. The clean wheel install ran the documented demo workflow
+outside the checkout and reproduced the September 16 missing entry,
+September 21 $100 difference, and September 25 unknown expected amount.
+SQLite 3.53.1's query plan used the two day-level primary key indexes for
+the joins.

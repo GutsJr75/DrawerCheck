@@ -262,6 +262,46 @@ All formats share the same data:
 Report files are replaced safely: if writing fails, the previous file is kept.
 A report can never overwrite the database.
 
+### Analyze deposit review leads with SQL
+
+From the repository root, import the committed fictional CSVs into a fresh
+database and reconcile the whole month:
+
+```sh
+drawercheck import --dir data/demo --db portfolio-demo.db
+drawercheck reconcile --db portfolio-demo.db
+drawercheck analyze-deposits --db portfolio-demo.db
+```
+
+The JSON output shows deposit review leads for days when every drawer was
+within tolerance. It also shows days with drawer records whose expected
+deposit could not be calculated.
+
+| Business date | Drawers within tolerance | Finding | Expected | Recorded |
+| --- | ---: | --- | ---: | ---: |
+| September 16, 2026 | 2 of 2 | Missing bank entry in the matching window | $8,093.54 | Unknown |
+| September 21, 2026 | 2 of 2 | Recorded deposit $100.00 below expected | $10,105.90 | $10,005.90 |
+| September 25, 2026 | 1 of 2 | Expected deposit unknown because a cash count is missing | Unknown | Unknown |
+
+The runner loads the completed report and stages one row per shift, one row
+per report date, and at most one saved deposit review lead per business
+date in memory. The query groups shifts before joining by business date.
+The bank posting date comes from the saved matching evidence and can differ
+from the business date. An ambiguous match or a missing entry leaves the
+recorded amount and difference unknown. Bank-only dates are outside the
+query's scope.
+
+Python calculates cash amounts and determines the matching evidence. The
+snapshot and JSON store known amounts as strings of integer cents so even
+totals outside SQLite's integer range retain every digit. Unknown amounts
+appear as `null`.
+
+On the 60-shift demo, `EXPLAIN QUERY PLAN` on SQLite 3.53.1 showed one scan of
+the shift outcomes for grouping. SQLite then used the two day-level primary
+key indexes to look up the expected amount and review lead for each date.
+[SQL query](src/drawercheck/sql/analytics/balanced_drawers_deposit_review.sql)
+[Tests](tests/test_analytics.py)
+
 ## Preparing your own CSV files
 
 DrawerCheck needs seven files with the exact column names in the

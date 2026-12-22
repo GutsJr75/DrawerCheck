@@ -24,6 +24,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 drawercheck = [
+    "sql/analytics/*.sql",
     "templates/*.html",
     "static/*.css",
     "static/*.js",

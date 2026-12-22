@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import NoReturn, TextIO
 
 from drawercheck import db, demo, errors, importer
+from drawercheck.analytics import deposit_review_rows
 from drawercheck.config import load_config
 from drawercheck.models import ShiftExplanation
 from drawercheck.money import format_cents
@@ -73,6 +74,12 @@ def _build_parser() -> _ArgumentParser:
     report.add_argument("--format", choices=("text", "html", "csv"), default="text")
     report.add_argument("--out", type=Path)
     report.add_argument("--db", type=Path, default=Path("drawercheck.db"))
+
+    analysis = commands.add_parser(
+        "analyze-deposits",
+        help="Find deposit review leads on balanced drawer days and show incomplete days.",
+    )
+    analysis.add_argument("--db", type=Path, default=Path("drawercheck.db"))
     return parser
 
 
@@ -217,6 +224,9 @@ def _run_command(arguments: argparse.Namespace) -> None:
                     format=arguments.format.upper(), path=arguments.out
                 )
             )
+    elif arguments.command == "analyze-deposits":
+        rows = deposit_review_rows(load_report(arguments.db))
+        print(json.dumps(rows, indent=2))
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -21,6 +21,11 @@
   closing workflow check. Participant, screen-reader, and actual zoom
   checks remain open. M12, R06, and R07 stay deferred. See the
   [portfolio roadmap](#portfolio-roadmap) and [M11 checklist](M11_CHECKLIST.md).
+- **Portfolio Step 2, Block 1 complete (2026-12-22):** the offline
+  `analyze-deposits` command runs a standalone SQL query over the completed
+  report. The demo gives two deposit leads on days with balanced drawers
+  and preserves the unknown expected deposit on September 25.
+  [Run the analysis](../README.md#analyze-deposit-review-leads-with-sql)
 - **M11 block 1 complete locally (authorized 2026-11-04):** the fictional
   closing walkthrough, field mapping, expected answers, task script, and
   observation sheet are in [M11_BLOCK1.md](M11_BLOCK1.md), with the
@@ -232,7 +237,7 @@ continues to use only the Python standard library at runtime.
 
 1. **Verify and present the existing project.**
    - **Block 1, complete:** confirm the published repair and passing GitHub
-     matrix, update the status docs, and select the README examples below.
+  matrix, update the status docs, and select the README examples below.
    - **Block 2, pending:** check the public M11 workflow with fictional data.
      Record the observed site version when available and the results of Close
      a drawer, Review a drawer, recount, and closing-sheet download.
@@ -243,13 +248,15 @@ continues to use only the Python standard library at runtime.
      on fresh and upgraded databases. Cite the sample results and describe
      the test as a bound on SQLite instructions. [Sample report](../examples/sample_report.html)
      [Bank input](../data/demo/bank_deposits.csv) [Lookup test](../tests/test_workload.py)
-2. **Demonstrate analytical SQL.** Begin with one read-only analysis of
-   balanced drawers and deposit discrepancies. Define what one row represents
-   for shifts and deposit dates, and use the tested Python cash calculations
-   as inputs. Store the query in a standalone `.sql` file that both the runner
-   and tests execute. Verify September 21 and the unknown September 25
-   expected deposit, then add the rolling shortage query in a later block.
-   Document a query plan where it explains a real query decision.
+2. **Demonstrate analytical SQL.**
+   - **Block 1, complete:** `analyze-deposits` stages shift outcomes,
+     daily amounts, and saved deposit leads in memory. The packaged SQL
+     groups drawer statuses before joining the day-level data. Python is
+     the source for money and bank matching. Tests execute the same SQL
+     through the runner and cover the September 21 mismatch, September 25
+     unknown, delayed deposits, and exact totals above SQLite's integer range.
+   - **Later block:** add the rolling shortage query with deterministic
+     ordering and the existing history-window semantics.
 3. **Review the need for more data.** Consider a separate deterministic dataset
    or a fictional CSV adapter if a specific analysis or ingestion example
    calls for it. Preserve the 60-shift golden fixture.
