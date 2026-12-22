@@ -2061,3 +2061,16 @@ Verification: the seed-42 comparison showed six short R1 Tuesdays out of
 Saturday variances were known. A clean wheel install reproduced both
 14-row analyses. The full suite passed 850 tests with 14 opt-in browser
 tests skipped. Both Ruff checks and `git diff --check` passed.
+
+## 2026-12-22: Weekday analysis review follow-up
+
+- Renamed the weekday coverage denominator to `imported_shifts` and tested
+  a database with two closings for the same register and date.
+- Learned that count coverage can be measured from the imported shift rows,
+  while detecting an absent shift requires a schedule.
+- Interview question: What records would you join to the shift data to
+  distinguish a missing count from a missing shift?
+
+Verification: all 28 groups across the paired experiment matched after
+renaming the field. The full suite passed 851 tests and skipped 14 opt-in
+browser tests. Both Ruff checks and `git diff --check` passed.

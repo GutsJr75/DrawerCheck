@@ -296,7 +296,9 @@ continues to use only the Python standard library at runtime.
      differences and confirm the golden demo still matches the generator.
    - **Block 3, complete:** `analyze-weekdays` runs the packaged SQL over
      each reconciled variant. The case study reports coverage, shortage
-     rate, and amount short per $1,000 in eligible cash sales.
+     rate, and amount short per $1,000 in eligible cash sales. The review
+     follow-up names the coverage denominator `imported_shifts` and verifies
+     that both rows count when two closings share a register and date.
      [Case study](CASE_STUDY.md)
 
 #### Weekday experiment
@@ -321,11 +323,13 @@ paid-out from the POS totals for those sessions and omit the R2 counts on
 Saturdays in weeks 3, 7, and 11. Store those nine planned changes in a
 separate scenario manifest for validation.
 
-**Analysis.** Group by register and business weekday. Report scheduled
-closings, closings with known variance, shortages beyond the saved
+**Analysis.** Group by register and business weekday. Report imported
+shifts, closings with known variance, shortages beyond the saved
 tolerance, and known cash sales for the shifts used in the monetary
 comparison. Use known-variance closings as the shortage-rate denominator
-and scheduled closings as the denominator for known-variance coverage.
+and imported shifts as the denominator for known-variance coverage.
+Each variant imports one shift per scheduled closing. In other datasets,
+each imported row counts and detecting absent rows requires a schedule.
 For the amount short per $1,000 in cash sales, use shifts with a known
 variance and positive cash sales. Sum the absolute shortages beyond
 tolerance and divide by the total cash sales over those eligible shifts,

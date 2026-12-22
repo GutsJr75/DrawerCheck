@@ -12,7 +12,7 @@ physical drawers and bank records were reconciled with the comparison
 inputs. Both variants used seed 42 and the default $1.00 variance
 tolerance.
 
-| Register and weekday | Variant | Known variances / scheduled | Short / known | Shortage per $1,000 cash sales |
+| Register and weekday | Variant | Known variances / imported shifts | Short / known | Shortage per $1,000 cash sales |
 | --- | --- | ---: | ---: | ---: |
 | R1 Tuesday | Control | 12 / 12 (100%) | 0 / 12 (0%) | $0.00 |
 | R1 Tuesday | Comparison | 12 / 12 (100%) | 6 / 12 (50%) | $13.07 |
@@ -46,8 +46,9 @@ The two datasets share a single set of fictional cash movements and
 deliberately differ in nine recorded items. The analysis uses the
 reconciled databases. The scenario manifest is a separate validation
 record. These rates describe the planted cases in this fixture. Coverage
-counts scheduled closings represented by imported shifts, so a missing
-shift row would require an independent schedule to detect.
+uses the number of imported shift rows. Multiple closings for the same
+register and date each contribute a row and trigger an R09 review lead.
+Detecting missing shift rows requires an independent schedule.
 
 ## Reproduce
 

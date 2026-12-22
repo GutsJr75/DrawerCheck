@@ -207,7 +207,7 @@ def weekday_summary_rows(
             row = dict(group)
             row["weekday"] = _WEEKDAY_NAMES[row.pop("weekday_index")]
             row["coverage_basis_points"] = _rounded_ratio(
-                row["known_variance_closings"], row["scheduled_closings"], 10000
+                row["known_variance_closings"], row["imported_shifts"], 10000
             )
             row["shortage_rate_basis_points"] = _rounded_ratio(
                 row["short_closings"], row["known_variance_closings"], 10000

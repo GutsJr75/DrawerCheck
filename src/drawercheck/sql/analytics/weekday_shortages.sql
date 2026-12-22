@@ -14,7 +14,7 @@ WITH weekday_shifts AS (
 SELECT
     register_id,
     weekday_index,
-    COUNT(*) AS scheduled_closings,
+    COUNT(*) AS imported_shifts,
     COUNT(*) FILTER (WHERE has_known_variance = 1) AS known_variance_closings,
     COUNT(shortage_cents) AS short_closings,
     COUNT(eligible_cash_sales_cents) AS positive_sales_closings,

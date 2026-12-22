@@ -387,11 +387,12 @@ drawercheck analyze-weekdays --db data/private/weekday-experiment/control.db
 drawercheck analyze-weekdays --db data/private/weekday-experiment/comparison.db
 ```
 
-The JSON output has one row per register and business weekday. Scheduled
-closings count the imported shifts. Shortage rate divides short closings
-by closings with a known variance. Coverage divides known-variance closings
-by scheduled closings. Both rates are rounded to basis points, where 100
-basis points equal 1%.
+The JSON output has one row per register and business weekday. `imported_shifts`
+counts each imported shift row in the group, including multiple closings for
+the same register and date. Shortage rate divides short closings by closings
+with a known variance. Coverage divides known-variance closings by
+`imported_shifts`. Detecting absent shift rows requires a separate schedule.
+Both rates are rounded to basis points, where 100 basis points equal 1%.
 
 The amount short per $1,000 in cash sales uses only shifts with known
 variance and positive cash sales. Monetary fields are exact strings of

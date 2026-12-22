@@ -1,11 +1,13 @@
 """Check weekday counts, exact money, and coverage against reconciled inputs."""
 
 import json
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from drawercheck import db
 from drawercheck.analytics import weekday_summary_rows
 from drawercheck.cli import main
 from drawercheck.config import Config
@@ -35,7 +37,7 @@ def test_weekday_cli_recovers_the_paired_experiment(
         rows = json.loads(captured.out)
         assert database.read_bytes() == before
         assert len(rows) == 14
-        assert all(row["scheduled_closings"] == 12 for row in rows)
+        assert all(row["imported_shifts"] == 12 for row in rows)
         assert [r["weekday"] for r in rows[:7]] == [
             "Monday",
             "Tuesday",
@@ -66,6 +68,44 @@ def test_weekday_cli_recovers_the_paired_experiment(
     assert second[saturday]["positive_sales_closings"] == 9
     assert second[saturday]["coverage_basis_points"] == 7500
     assert second[saturday]["shortage_rate_basis_points"] == 0
+
+
+def test_weekday_cli_counts_both_imported_closings_on_one_date(
+    demo_database: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An extra closing without counts adds an imported shift to the denominator."""
+    original_shift_code = "2026-09-07-R1"
+    duplicate_shift_code = "2026-09-07-R1-extra"
+    with closing(db.connect(demo_database)) as con, con:
+        con.execute(
+            """INSERT INTO shifts (
+                shift_code, business_date, register_id, cashier_id,
+                opened_at, closed_at, opening_float_cents
+            )
+            SELECT ?, business_date, register_id, cashier_id,
+                opened_at, closed_at, opening_float_cents
+            FROM shifts WHERE shift_code = ?""",
+            (duplicate_shift_code, original_shift_code),
+        )
+    run = reconcile(demo_database, Config())
+    assert {
+        result.shift.shift_code
+        for result in run.shifts
+        if any(
+            flag.rule_code == "R09_DATA_INTEGRITY"
+            and flag.evidence.get("issue") == "multiple_closings"
+            for flag in result.flags
+        )
+    } == {original_shift_code, duplicate_shift_code}
+
+    assert main(["analyze-weekdays", "--db", str(demo_database)]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    (monday,) = (
+        row for row in rows if row["register_id"] == "R1" and row["weekday"] == "Monday"
+    )
+    assert monday["imported_shifts"] == 5
+    assert monday["known_variance_closings"] == 4
+    assert monday["coverage_basis_points"] == 8000
 
 
 def _shift(
@@ -105,7 +145,7 @@ def test_weekday_analysis_separates_rate_denominators(worked_shift: Shift) -> No
     assert monday == {
         "register_id": "R1",
         "weekday": "Monday",
-        "scheduled_closings": 5,
+        "imported_shifts": 5,
         "known_variance_closings": 4,
         "short_closings": 2,
         "positive_sales_closings": 3,
