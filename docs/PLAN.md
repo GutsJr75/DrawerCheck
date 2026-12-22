@@ -39,8 +39,13 @@
   [Run the analysis](../README.md#analyze-rolling-shortage-patterns-with-sql)
 - **Portfolio Step 3, Block 1 complete (2026-12-22):** audited the default
   demo and specified a paired 12-week fictional dataset for the weekday
-  coverage analysis. Dataset generation is the next Step 3 block.
+  coverage analysis.
   [Weekday experiment](#weekday-experiment)
+- **Portfolio Step 3, Block 2 complete (2026-12-22):** `weekday-data`
+  generates both variants and the scenario manifest. Each variant imported
+  and reconciled independently. The comparison has six short R1 Tuesdays
+  and three R2 Saturdays with unknown variances.
+  [Reproduce the inputs](../README.md#generate-the-fictional-weekday-experiment)
 - **M11 block 1 complete locally (authorized 2026-11-04):** the fictional
   closing walkthrough, field mapping, expected answers, task script, and
   observation sheet are in [M11_BLOCK1.md](M11_BLOCK1.md), with the
@@ -281,8 +286,10 @@ continues to use only the Python standard library at runtime.
    - **Block 1, complete:** audit the golden fixture and specify the
      [weekday experiment](#weekday-experiment). The demo remains the reference
      for the exact 18 review leads.
-   - **Block 2, pending:** generate the paired datasets and verify the CSVs
-     import and reconcile independently under the existing policies.
+   - **Block 2, complete:** generate paired CSVs and a validation manifest
+     with `weekday-data`. The seven canonical CSVs in each variant import
+     and reconcile under the default policy. Tests verify the planned
+     differences and confirm the golden demo still matches the generator.
    - **Block 3, pending:** run a weekday SQL analysis and write a short case
      study with the findings, coverage, and limitations.
 

@@ -42,6 +42,7 @@ def test_unknown_argument_returns_one(capsys: pytest.CaptureFixture[str]) -> Non
     [
         "init-db",
         "demo-data",
+        "weekday-data",
         "import",
         "reconcile",
         "explain",

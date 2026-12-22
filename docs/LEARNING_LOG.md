@@ -2011,3 +2011,21 @@ Verification: compared SQL and Python R04 across 48 seeded history and
 policy combinations. The installed wheel reproduced both demo windows.
 The full suite passed 839 tests with 14 opt-in browser tests skipped.
 Both Ruff checks and `git diff --check` passed.
+
+## 2026-12-22: Portfolio Step 3, Block 2
+
+- Added `weekday-data` to generate two 12-week CSV datasets and a manifest
+  naming the comparison's nine omissions. Reused the demo CSV writer and
+  verified the committed fixture still matches the default generator.
+- Learned that omitting a paid-out changes the expected drawer amount while
+  the physical count stays the same. Omitting a count makes that day's
+  expected deposit unknown even when an independent bank entry exists.
+- Interview question: How would you test that two synthetic datasets differ
+  only in the records deliberately changed for an experiment?
+
+Verification: the same seed reproduced both variants byte for byte. Both
+168-shift variants imported and reconciled in fresh databases. R1 Tuesdays
+were short on 0 of 12 control shifts and 6 of 12 comparison shifts. R2
+Saturdays had 12 of 12 known variances in the control and 9 of 12 in the
+comparison. The full suite passed 845 tests and skipped 14 opt-in browser
+tests. Both Ruff checks passed.

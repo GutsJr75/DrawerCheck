@@ -45,6 +45,9 @@ RECORD_CONFLICT = "This record conflicts with existing data or a database constr
 INVALID_DEMO_DAYS = (
     "Demo days must be a positive whole number within the supported date range."
 )
+EXPERIMENT_OUTPUT_EXISTS = (
+    "Weekday experiment output {path} already exists. Choose a new --out directory."
+)
 FILE_ACCESS_ERROR = "Cannot access {path}: {detail}."
 DATABASE_LOCKED = "Database is locked. Close other database commands and try again."
 DATABASE_READ_ONLY = "Database is read-only. Choose a writable path with --db."
@@ -54,6 +57,9 @@ DATABASE_ERROR = (
 
 DATABASE_INITIALIZED = "Database initialized: {path}"
 DEMO_CREATED = "Demo data only: created {days} days for Demo Store #001 in {path}."
+EXPERIMENT_CREATED = (
+    "Demo data only: created the control, comparison, and scenario manifest in {path}."
+)
 FILE_IMPORTED = "{file_name}: imported {rows} rows."
 FILE_GENERATED = "{file_name}: generated {rows} rows."
 FILE_ALREADY_IMPORTED = "{file_name}: already imported; skipped."

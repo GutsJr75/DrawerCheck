@@ -350,6 +350,31 @@ integer-cent comparison and SQL counts the qualifying shifts.
 [SQL query](src/drawercheck/sql/analytics/rolling_shortages.sql)
 [Tests](tests/test_analytics.py)
 
+### Generate the fictional weekday experiment
+
+Run from the project root. Use a new output directory for each seed:
+
+```sh
+drawercheck weekday-data --out data/private/weekday-experiment --seed 42
+drawercheck import --dir data/private/weekday-experiment/control --db data/private/weekday-experiment/control.db
+drawercheck import --dir data/private/weekday-experiment/comparison --db data/private/weekday-experiment/comparison.db
+drawercheck reconcile --db data/private/weekday-experiment/control.db
+drawercheck reconcile --db data/private/weekday-experiment/comparison.db
+```
+
+Each variant has 168 fictional closings across two registers and 12 weeks.
+The comparison omits six $25 paid-outs from the R1 Tuesday POS records
+and three R2 Saturday counts. Both variants use the same underlying cash
+movements and bank deposits. The separate `scenario_manifest.json` records
+the nine omissions for validation.
+
+Under the default policy, R1 Tuesdays are short on 0 of 12 control shifts
+and 6 of 12 comparison shifts. R2 Saturdays have known variances on 12 of
+12 control shifts and 9 of 12 comparison shifts. The three missing counts
+also leave those days' expected deposits unknown.
+[Experiment design](docs/PLAN.md#weekday-experiment)
+[Generation and reconciliation tests](tests/test_weekday_experiment.py)
+
 ## Preparing your own CSV files
 
 DrawerCheck needs seven files with the exact column names in the

@@ -45,6 +45,12 @@ def _build_parser() -> _ArgumentParser:
     generate.add_argument("--days", type=int, default=30)
     generate.add_argument("--seed", type=int, default=42)
 
+    weekday = commands.add_parser(
+        "weekday-data", help="Generate paired fictional datasets for weekday analysis."
+    )
+    weekday.add_argument("--out", type=Path, required=True)
+    weekday.add_argument("--seed", type=int, default=42)
+
     load = commands.add_parser(
         "import", help="Validate and import the seven CSV files."
     )
@@ -187,6 +193,9 @@ def _run_command(arguments: argparse.Namespace) -> None:
         _print_line(errors.DEMO_CREATED.format(days=arguments.days, path=arguments.out))
         for file_name, count in counts.items():
             _print_line(errors.FILE_GENERATED.format(file_name=file_name, rows=count))
+    elif arguments.command == "weekday-data":
+        demo.generate_weekday_experiment(arguments.out, seed=arguments.seed)
+        _print_line(errors.EXPERIMENT_CREATED.format(path=arguments.out))
     elif arguments.command == "import":
         for result in importer.import_directory(arguments.directory, arguments.db):
             if result.skipped:

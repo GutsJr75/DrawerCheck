@@ -1,10 +1,12 @@
 """Generate repeatable fictional CSVs with deliberately chosen review cases."""
 
 import csv
+import json
 import random
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from drawercheck import errors
 from drawercheck.csv_contract import CSV_HEADERS, DENOMINATIONS_CENTS
@@ -12,6 +14,10 @@ from drawercheck.money import format_cents
 
 START_DATE = date(2026, 9, 1)
 _FLOAT_CENTS = 20000
+_WEEKDAY_START = date(2026, 10, 5)
+_EXPERIMENT_WEEKS = 12
+_WEEKDAY_CASH_SALES_OFFSETS = (0, 4000, -2000, 3000, 11000, 16000, 7000)
+_EXPERIMENT_PAID_OUT_CENTS = 2500
 _PATTERN_DATES = {date(2026, 9, day) for day in (1, 2, 4, 5, 6, 7, 9, 10, 11, 14, 18)}
 _VARIANCES = {
     (date(2026, 9, 3), "R1"): -2000,
@@ -120,7 +126,13 @@ def _make_shift(
     return shift
 
 
-def _add_shift(rows: dict[str, list[tuple[str | int, ...]]], shift: _DemoShift) -> None:
+def _add_shift(
+    rows: dict[str, list[tuple[str | int, ...]]],
+    shift: _DemoShift,
+    *,
+    include_count: bool = True,
+    omit_paid_out: bool = False,
+) -> None:
     day = shift.business_date.isoformat()
     rows["shifts.csv"].append(
         (
@@ -141,7 +153,7 @@ def _add_shift(rows: dict[str, list[tuple[str | int, ...]]], shift: _DemoShift) 
             _dollars(shift.cash_sales_cents),
             _dollars(shift.card_sales_cents),
             _dollars(shift.cash_refunds_cents),
-            _dollars(shift.paid_outs_cents),
+            _dollars(0 if omit_paid_out else shift.paid_outs_cents),
             _dollars(shift.paid_ins_cents),
             shift.void_count,
             shift.no_sale_count,
@@ -155,7 +167,7 @@ def _add_shift(rows: dict[str, list[tuple[str | int, ...]]], shift: _DemoShift) 
             f"DEMO-BAG-{shift.shift_code}",
         )
     )
-    if shift.shift_code == "2026-09-25-R1":
+    if not include_count:
         return
     remaining = shift.counted_cents
     for denomination in DENOMINATIONS_CENTS:
@@ -172,9 +184,7 @@ def _add_deposit(
 ) -> None:
     if business_date in (date(2026, 9, 16), date(2026, 9, 25)):
         return
-    amount = sum(
-        shift.counted_cents + shift.safe_drop_cents - _FLOAT_CENTS for shift in shifts
-    )
+    amount = _deposit_amount(shifts)
     if business_date == date(2026, 9, 21):
         amount -= 10000
     deposit_date = business_date
@@ -191,6 +201,31 @@ def _add_deposit(
     )
 
 
+def _new_demo_rows() -> dict[str, list[tuple[str | int, ...]]]:
+    rows: dict[str, list[tuple[str | int, ...]]] = {name: [] for name in CSV_HEADERS}
+    rows["cashiers.csv"] = [
+        (f"cashier_{number:02d}", f"Demo Cashier {number:02d}")
+        for number in range(1, 5)
+    ] + [("manager_01", "Demo Manager 01")]
+    rows["registers.csv"] = [("R1", "Demo Register 1"), ("R2", "Demo Register 2")]
+    return rows
+
+
+def _deposit_amount(shifts: list[_DemoShift]) -> int:
+    return sum(
+        shift.counted_cents + shift.safe_drop_cents - _FLOAT_CENTS for shift in shifts
+    )
+
+
+def _write_csvs(directory: Path, rows: dict[str, list[tuple[str | int, ...]]]) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    for file_name, headers in CSV_HEADERS.items():
+        with (directory / file_name).open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(headers)
+            writer.writerows(rows[file_name])
+
+
 def generate_demo(
     directory: str | Path, days: int = 30, seed: int = 42
 ) -> dict[str, int]:
@@ -198,12 +233,7 @@ def generate_demo(
     if not isinstance(days, int) or not 1 <= days <= (date.max - START_DATE).days + 1:
         raise errors.UsageError(errors.INVALID_DEMO_DAYS)
     rng = random.Random(seed)
-    rows: dict[str, list[tuple[str | int, ...]]] = {name: [] for name in CSV_HEADERS}
-    rows["cashiers.csv"] = [
-        (f"cashier_{number:02d}", f"Demo Cashier {number:02d}")
-        for number in range(1, 5)
-    ] + [("manager_01", "Demo Manager 01")]
-    rows["registers.csv"] = [("R1", "Demo Register 1"), ("R2", "Demo Register 2")]
+    rows = _new_demo_rows()
 
     for offset in range(days):
         business_date = START_DATE + timedelta(days=offset)
@@ -218,15 +248,96 @@ def generate_demo(
             _make_shift(business_date, offset, 2, cashier_r2, rng),
         ]
         for shift in shifts:
-            _add_shift(rows, shift)
+            _add_shift(rows, shift, include_count=shift.shift_code != "2026-09-25-R1")
         _add_deposit(rows, business_date, shifts)
 
     rows["bank_deposits.csv"].sort()
-    output = Path(directory)
-    output.mkdir(parents=True, exist_ok=True)
-    for file_name, headers in CSV_HEADERS.items():
-        with (output / file_name).open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.writer(stream, lineterminator="\n")
-            writer.writerow(headers)
-            writer.writerows(rows[file_name])
+    _write_csvs(Path(directory), rows)
     return {file_name: len(records) for file_name, records in rows.items()}
+
+
+def _weekday_shift(
+    day: date, offset: int, register: int, paid_out_cents: int, rng: random.Random
+) -> _DemoShift:
+    cashier = (offset + register - 1) % 4 + 1
+    return _DemoShift(
+        business_date=day,
+        register_id=f"R{register}",
+        cashier_id=f"cashier_{cashier:02d}",
+        cash_sales_cents=90000
+        + (register - 1) * 15000
+        + _WEEKDAY_CASH_SALES_OFFSETS[day.weekday()]
+        + rng.randint(-6000, 6000),
+        card_sales_cents=rng.randint(50000, 200000),
+        cash_refunds_cents=rng.randint(0, 2500),
+        paid_outs_cents=paid_out_cents,
+        paid_ins_cents=rng.randint(0, 500),
+        safe_drop_cents=rng.randint(35, 65) * 1000,
+        variance_cents=rng.randint(-75, 75),
+        void_count=rng.randint(0, 4),
+        no_sale_count=rng.randint(0, 4),
+        closed_at=f"{day}T20:00:00",
+    )
+
+
+def generate_weekday_experiment(directory: str | Path, *, seed: int = 42) -> None:
+    """Write paired fictional datasets and a manifest to a new directory."""
+    destination = Path(directory)
+    if destination.exists() or destination.is_symlink():
+        raise errors.UsageError(
+            errors.EXPERIMENT_OUTPUT_EXISTS.format(path=destination)
+        )
+
+    rng = random.Random(seed)
+    control, comparison = _new_demo_rows(), _new_demo_rows()
+    changes = []
+    for offset in range(_EXPERIMENT_WEEKS * 7):
+        day = _WEEKDAY_START + timedelta(days=offset)
+        week, weekday = divmod(offset, 7)
+        paid_out_day = weekday == 1 and week % 2 == 0
+        missing_count_day = weekday == 5 and week in (2, 6, 10)
+        paid_out_cents = _EXPERIMENT_PAID_OUT_CENTS if paid_out_day else 0
+        first = _weekday_shift(day, offset, 1, paid_out_cents, rng)
+        second = _weekday_shift(day, offset, 2, 0, rng)
+
+        _add_shift(control, first)
+        _add_shift(control, second)
+        _add_shift(comparison, first, omit_paid_out=paid_out_day)
+        _add_shift(comparison, second, include_count=not missing_count_day)
+        deposit = (
+            day.isoformat(),
+            _dollars(_deposit_amount([first, second])),
+            f"DEMO-DEPOSIT-{day}",
+        )
+        control["bank_deposits.csv"].append(deposit)
+        comparison["bank_deposits.csv"].append(deposit)
+        if paid_out_day:
+            changes.append(
+                {
+                    "kind": "omitted_paid_out",
+                    "shift_code": first.shift_code,
+                    "amount_cents": paid_out_cents,
+                }
+            )
+        if missing_count_day:
+            changes.append(
+                {"kind": "missing_cash_count", "shift_code": second.shift_code}
+            )
+
+    manifest = {
+        "first_business_date": _WEEKDAY_START.isoformat(),
+        "weeks": _EXPERIMENT_WEEKS,
+        "seed": seed,
+        "comparison_changes": changes,
+    }
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(
+        prefix=".drawercheck-weekday-", dir=destination.parent
+    ) as scratch:
+        staged = Path(scratch) / "experiment"
+        _write_csvs(staged / "control", control)
+        _write_csvs(staged / "comparison", comparison)
+        (staged / "scenario_manifest.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+        staged.rename(destination)
