@@ -2,11 +2,12 @@
 
 ## Where things stand
 
-- **Python 3.14 test repair complete locally (authorized 2026-11-04):**
+- **Python 3.14 test repair published and verified in CI:**
   deep JSON still must return HTTP 400, allowing the two existing plain
   rejection messages, and a controlled recursion-error test checks its exact
-  friendly reply. See [repair evidence](M11_PY314_REPAIR.md). Application code
-  is unchanged; the repaired GitHub matrix and live pages remain unverified.
+  friendly reply. The repair commit `cb2c1ef` passed on Python 3.12, 3.13,
+  and 3.14. The later `main` commit `c8b0e09` also passed. See
+  [repair evidence](M11_PY314_REPAIR.md#github-actions-verification).
 
 - **Brand refresh complete locally (authorized 2026-11-04):** the user
   requested a professional replacement for the drawer-and-tick icon. The
@@ -15,11 +16,11 @@
   [brand evidence](BRAND_REFRESH.md). This visual block does not advance M12
   or repair the separately diagnosed Python 3.14 CI test.
 
-- **Next step, updated 2026-11-04:** publish the Python 3.14 test repair,
-  observe passing CI on all three Python versions, then verify the live
-  closing workflow. Stop before M12. Participant, screen-reader, and actual
-  zoom checks remain open. R06 and R07 stay deferred. See the
-  [M11 checklist](M11_CHECKLIST.md).
+- **Portfolio Step 1, Block 1 complete (2026-12-22):** checked GitHub Actions
+  and updated the verification records. The next block is the live M11
+  closing workflow check. Participant, screen-reader, and actual zoom
+  checks remain open. M12, R06, and R07 stay deferred. See the
+  [portfolio roadmap](#portfolio-roadmap) and [M11 checklist](M11_CHECKLIST.md).
 - **M11 block 1 complete locally (authorized 2026-11-04):** the fictional
   closing walkthrough, field mapping, expected answers, task script, and
   observation sheet are in [M11_BLOCK1.md](M11_BLOCK1.md), with the
@@ -59,7 +60,7 @@
   accessibility checks in Chrome and WebKit; one fix stacks count lines at
   large text on narrow screens; readable times on the closing sheet. See
   [block 9 evidence](M11_BLOCK9.md) and the [M11 checklist](M11_CHECKLIST.md).
-  Participant, screen-reader, real zoom, hosted CI, and live checks remain open.
+  Participant, screen-reader, actual zoom, and live checks remain open.
   A same-day repair runs every web test in CI, commits the large-text browser
   test, and makes the closing sheet follow text size.
 - **Delivered:** M0 through M8 block 7, including the command-line core, web
@@ -223,6 +224,36 @@ requires its own storage and access design review and implementation approval.
 It does not authorize public persistence or the use of real business records.
 The exact blocks, completion checks, and gates are in [M11_PLAN.md](M11_PLAN.md).
 
+### Portfolio roadmap
+
+Work in 30 to 60 minute blocks and review each block before starting the next.
+The examples use fictional data and neutral review language. The CLI core
+continues to use only the Python standard library at runtime.
+
+1. **Verify and present the existing project.**
+   - **Block 1, complete:** confirm the published repair and passing GitHub
+     matrix, update the status docs, and select the README examples below.
+   - **Block 2, pending:** check the public M11 workflow with fictional data.
+     Record the observed site version when available and the results of Close
+     a drawer, Review a drawer, recount, and closing-sheet download.
+   - **Block 3, pending:** surface two examples near the top of the README.
+     On September 21 both drawers were within tolerance, while the recorded
+     deposit of $10,005.90 was $100.00 below the calculated $10,105.90.
+     The duplicate-lookup test checks database work across 2,000 similar rows
+     on fresh and upgraded databases. Cite the sample results and describe
+     the test as a bound on SQLite instructions. [Sample report](../examples/sample_report.html)
+     [Bank input](../data/demo/bank_deposits.csv) [Lookup test](../tests/test_workload.py)
+2. **Demonstrate analytical SQL.** Begin with one read-only analysis of
+   balanced drawers and deposit discrepancies. Define what one row represents
+   for shifts and deposit dates, and use the tested Python cash calculations
+   as inputs. Store the query in a standalone `.sql` file that both the runner
+   and tests execute. Verify September 21 and the unknown September 25
+   expected deposit, then add the rolling shortage query in a later block.
+   Document a query plan where it explains a real query decision.
+3. **Review the need for more data.** Consider a separate deterministic dataset
+   or a fictional CSV adapter if a specific analysis or ingestion example
+   calls for it. Preserve the 60-shift golden fixture.
+
 ## Working agreement
 
 - M0 creates only this file. No application code, dependency installation, or generated data. Review the plan and stop for **go**.
@@ -249,7 +280,7 @@ Paths below are relative to the repository root. Each milestone includes relevan
 | M8: Frontend and public demo | Responsive upload/demo screen; results, shift details, and report downloads; browser verification; deployment configuration and public smoke check. Split screen work, browser checks, and deployment into separate blocks. | `src/drawercheck/templates/`, `src/drawercheck/static/`, package-data configuration, `render.yaml`, `README.md`, `docs/{WEB_PLAN,INTERVIEW_NOTES,LEARNING_LOG}.md`, actual demo screenshots | Visitors can run the built-in demo or upload the seven synthetic CSVs, inspect results, and download all report formats. A real public URL and working flow must be observed before claiming deployment complete. Refresh career material after verification. |
 | M9: Optional rules | Authorized 2026-10-26, split into R03, R06, and R07 blocks. Start with R03 and stop for review after each block. | Relevant rule, demo, test, and documentation files | Each rule has boundary and pipeline tests, neutral wording, updated demo expectations, and core/web parity. |
 | M10: Frontend redesign | All views implemented; local checks and hosted verification complete on 2026-10-28 for runtime 62650f9. Manual gaps remain explicit. M9 R06/R07 remain separately authorized future work. Stop for next. | [REDESIGN_PLAN.md](REDESIGN_PLAN.md), [M10_CHECKLIST.md](M10_CHECKLIST.md), web presentation, tests, and design documents | Accurate counts, filter-aware navigation, preserved results/caps, responsive/accessibility evidence, dated screenshots, and separate hosted/manual status. Evidence in docs/M10_BLOCK1.md through docs/M10_BLOCK7_HOSTED.md; no automatic continuation. |
-| M11: Fictional closing workflow | All nine blocks complete locally; participant, screen-reader, real zoom, hosted CI, and live checks open. Walkthrough, README cleanup, input contract, shared Python check, cashier page, manager page, closing export, and final verification. Approve and finish one block at a time. Takes priority over R06/R07. | [M11_PLAN.md](M11_PLAN.md), README, web/core adapters, templates/static files, relevant tests and evidence | A participant can count, compare, review, and export a fictional drawer without seven CSVs; unavailable checks and temporary state are explicit. Participant testing remains unverified until observed. |
+| M11: Fictional closing workflow | All nine blocks complete locally. The repaired GitHub matrix passed. Participant, screen-reader, actual zoom, and live checks remain open. Approve and finish one block at a time. Takes priority over R06/R07. | [M11_PLAN.md](M11_PLAN.md), README, web/core adapters, templates/static files, relevant tests and evidence | A participant can count, compare, review, and export a fictional drawer without seven CSVs; unavailable checks and temporary state are explicit. Participant testing remains unverified until observed. |
 | M12: Local saved closing records | Future direction only. Begin with a separately approved storage/access contract; then split local serving, saving, history, review, corrections, recovery, and verification. | Future M12 plan, local web/storage code, relevant tests and documentation | Reopening preserves records, reviews do not change cash outcomes, corrections retain originals, and a verified restore recovers the full history. No public persistence or real-data readiness claim. |
 
 ## Intended structure

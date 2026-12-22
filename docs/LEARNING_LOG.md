@@ -1878,3 +1878,20 @@ the repaired cases pass with that probe and the normal parser. All 18
 drawer endpoint tests passed. The full Python 3.13.5 suite passed 825 tests
 with 14 opt-in browser cases skipped, and both Ruff checks passed. See
 [repair evidence](M11_PY314_REPAIR.md) for the Python 3.14 verification limit.
+
+## 2026-12-22: Portfolio Step 1, Block 1
+
+- Built the verification update for the README, M11 checklist, and repair
+  notes. The plan records the September 21 deposit discrepancy and the
+  duplicate-lookup workload test for the later README block.
+- Learned that each CI result applies to a particular commit. Verifying the
+  public closing workflow also requires evidence from the deployed site.
+- Interview question: How would you demonstrate that an index reduces
+  database work without relying on timing from a single machine?
+
+Verification: checked the three successful Python jobs for `cb2c1ef` and
+the successful workflow for `c8b0e09`, which matched remote `main`.
+Local pytest on Python 3.12.14 passed 825 tests with 14 opt-in browser cases
+skipped. Both Ruff checks passed. The public M11 flow is the next block.
+[Repair run](https://github.com/GutsJr75/DrawerCheck/actions/runs/41965835030)
+[Main run](https://github.com/GutsJr75/DrawerCheck/actions/runs/45525912324)

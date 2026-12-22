@@ -446,12 +446,17 @@ inferred from a local run.
 - **Not yet verified:** actual 400% browser zoom, a real screen reader, and
   first-time-user testing. No accessibility certification is claimed. The
   [redesign checklist](docs/M10_CHECKLIST.md) separates passes and open checks.
-- **M11 closing workflow, verified locally only:** 838 tests with browser
+- **M11 closing workflow, local checks:** 838 tests with browser
   checks enabled, 14 committed Chrome and WebKit browser cases, 128
   accessibility scans without violations, and 96 text-size and reflow checks.
-  Participant testing, a real screen reader, actual 400% zoom, hosted CI, and
-  the public site are not verified for M11. See the
+  Participant testing, a real screen reader, actual 400% zoom, and
+  the deployed M11 flow remain unverified. See the
   [M11 checklist](docs/M11_CHECKLIST.md).
+- **M11 repair, GitHub Actions:** the repair commit `cb2c1ef` passed the
+  Python 3.12, 3.13, and 3.14 matrix. The later `main` commit `c8b0e09`
+  also passed. Both runs were checked on 2026-12-22.
+  [Repair run](https://github.com/GutsJr75/DrawerCheck/actions/runs/41965835030)
+  [Main run](https://github.com/GutsJr75/DrawerCheck/actions/runs/45525912324)
 
 ## More documentation
 

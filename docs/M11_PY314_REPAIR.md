@@ -33,8 +33,14 @@ needed. No page appearance changed, so no new screenshots were taken.
 - Full suite on Python 3.13.5: 825 passed, 14 opt-in browser cases skipped.
 - Both Ruff checks and `git diff --check` passed.
 
-The temporary probe was kept outside the repository and is not part of the
-application or normal test suite. Python 3.14 is not installed locally;
-simulating its observed parser outcome is not a passing Python 3.14 run.
-Publication, a passing GitHub matrix on 3.12/3.13/3.14, and live closing-flow
-verification remain the next handoff block. M12 has not started.
+The temporary probe lived outside the repository. Local verification used
+Python 3.13.5 and simulated the observed parser outcome.
+
+## GitHub Actions verification
+
+On 2026-12-22, the published repair commit `cb2c1ef` was confirmed passing on
+Python 3.12, 3.13, and 3.14. The later `main` commit `c8b0e09` also passed.
+[Repair run](https://github.com/GutsJr75/DrawerCheck/actions/runs/41965835030)
+[Main run](https://github.com/GutsJr75/DrawerCheck/actions/runs/45525912324)
+
+The deployed closing workflow awaits the [live check](M11_CHECKLIST.md).
