@@ -1963,3 +1963,20 @@ no uncaught browser page errors, and both counts in the closing sheet.
 The downloaded HTML rendered in an offline Chromium context. The local
 suite passed 831 tests with 14 opt-in browser tests skipped. Both Ruff
 checks passed. [Hosted evidence](M11_CHECKLIST.md#hosted-closing-workflow)
+
+## 2026-12-22: Portfolio Step 1, Block 3
+
+- Added two examples near the top of the README. The September 21 example
+  links the $100 deposit discrepancy to the sample report, bank input,
+  and SQL workflow. The other example links the SQLite duplicate-lookup
+  workload test.
+- Learned that drawer-count variance and a deposit discrepancy answer
+  different review questions. Both drawers can be within tolerance on a
+  date whose recorded deposit still differs from the expected amount.
+- Interview question: Why use a SQLite instruction limit in an index
+  regression test?
+
+Verification: reproduced the September 21 amounts in a fresh database
+using `analyze-deposits`. All four duplicate-lookup cases passed. The full
+suite passed 831 tests with 14 opt-in browser tests skipped. Both Ruff
+checks passed.

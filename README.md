@@ -27,6 +27,24 @@ drawer** and follow the [walkthrough](#check-one-drawer-by-hand). Use fictional
 data only. Results disappear when you refresh or close the page. The free
 server may take about a minute to wake up after inactivity.
 
+## Project highlights
+
+**A $100 deposit discrepancy with both drawers within tolerance.** On
+September 21, 2026, counted cash plus safe drops, minus retained float,
+gave the fictional store an expected deposit of $10,105.90. The bank record showed
+$10,005.90. DrawerCheck raises a separate deposit review lead, and the SQL
+analysis surfaces it alongside days with incomplete records.
+[Sample report](examples/sample_report.html#daily)
+[Bank input](data/demo/bank_deposits.csv)
+[Run the SQL analysis](#analyze-deposit-review-leads-with-sql)
+
+**SQLite index coverage on fresh and upgraded databases.** The importer's
+duplicate checks use composite indexes. The regression test inserts 2,000
+similar bank deposits or safe drops and searches for a missing record. A
+SQLite progress handler interrupts the lookup if it reaches the test's
+1,000-instruction limit, so the test measures database work independently
+of machine speed. [Lookup test](tests/test_workload.py)
+
 ## What a result looks like
 
 One drawer from the example, register R1 on September 3, 2026:

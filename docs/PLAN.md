@@ -24,6 +24,9 @@
   sign-off, and download matched the expected results. Participant,
   screen-reader, and actual zoom checks remain open. M12, R06, and R07 stay
   deferred. [Hosted evidence](M11_CHECKLIST.md#hosted-closing-workflow)
+- **Portfolio Step 1, Block 3 complete (2026-12-22):** the README highlights
+  the fictional September 21 deposit discrepancy and the SQLite
+  duplicate-lookup work limit. [Project highlights](../README.md#project-highlights)
 - **Portfolio Step 2, Block 1 complete (2026-12-22):** the offline
   `analyze-deposits` command runs a standalone SQL query over the completed
   report. The demo gives two deposit leads on days with balanced drawers
@@ -249,13 +252,10 @@ continues to use only the Python standard library at runtime.
      recount, and closing-sheet download in Chromium. The served frontend
      assets matched `3dcc4bb`.
      [Hosted evidence](M11_CHECKLIST.md#hosted-closing-workflow)
-   - **Block 3, pending:** surface two examples near the top of the README.
-     On September 21 both drawers were within tolerance, while the recorded
-     deposit of $10,005.90 was $100.00 below the calculated $10,105.90.
-     The duplicate-lookup test checks database work across 2,000 similar rows
-     on fresh and upgraded databases. Cite the sample results and describe
-     the test as a bound on SQLite instructions. [Sample report](../examples/sample_report.html)
-     [Bank input](../data/demo/bank_deposits.csv) [Lookup test](../tests/test_workload.py)
+   - **Block 3, complete:** added the $100 deposit discrepancy and the SQLite
+     index coverage example near the top of the README with links to
+     the sample evidence, SQL workflow, and lookup test.
+     [Project highlights](../README.md#project-highlights)
 2. **Demonstrate analytical SQL.**
    - **Block 1, complete:** `analyze-deposits` stages shift outcomes,
      daily amounts, and saved deposit leads in memory. The packaged SQL
