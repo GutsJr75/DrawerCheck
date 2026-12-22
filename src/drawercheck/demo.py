@@ -293,9 +293,10 @@ def generate_weekday_experiment(directory: str | Path, *, seed: int = 42) -> Non
     changes = []
     for offset in range(_EXPERIMENT_WEEKS * 7):
         day = _WEEKDAY_START + timedelta(days=offset)
-        week, weekday = divmod(offset, 7)
-        paid_out_day = weekday == 1 and week % 2 == 0
-        missing_count_day = weekday == 5 and week in (2, 6, 10)
+        week = offset // 7 + 1
+        weekday = day.weekday()
+        paid_out_day = weekday == 1 and week % 2 == 1
+        missing_count_day = weekday == 5 and week in (3, 7, 11)
         paid_out_cents = _EXPERIMENT_PAID_OUT_CENTS if paid_out_day else 0
         first = _weekday_shift(day, offset, 1, paid_out_cents, rng)
         second = _weekday_shift(day, offset, 2, 0, rng)
@@ -334,6 +335,7 @@ def generate_weekday_experiment(directory: str | Path, *, seed: int = 42) -> Non
     with TemporaryDirectory(
         prefix=".drawercheck-weekday-", dir=destination.parent
     ) as scratch:
+        # Publish both variants and their manifest together after all writes succeed.
         staged = Path(scratch) / "experiment"
         _write_csvs(staged / "control", control)
         _write_csvs(staged / "comparison", comparison)

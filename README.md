@@ -352,7 +352,7 @@ integer-cent comparison and SQL counts the qualifying shifts.
 
 ### Generate the fictional weekday experiment
 
-Run from the project root. Use a new output directory for each seed:
+Run from the project root. Choose a new output directory each time:
 
 ```sh
 drawercheck weekday-data --out data/private/weekday-experiment --seed 42

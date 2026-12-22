@@ -2029,3 +2029,18 @@ were short on 0 of 12 control shifts and 6 of 12 comparison shifts. R2
 Saturdays had 12 of 12 known variances in the control and 9 of 12 in the
 comparison. The full suite passed 845 tests and skipped 14 opt-in browser
 tests. Both Ruff checks passed.
+
+## 2026-12-22: Weekday generator review follow-up
+
+- Aligned the generator's week numbers with the experiment plan and tested
+  a failed manifest write after both variants were staged. The CLI left the
+  output path available for a successful retry.
+- Learned that publishing the two CSV folders and the manifest together
+  keeps an interrupted build from looking like a complete experiment.
+- Interview question: Where would you simulate a write failure to verify
+  that a dataset generator can be retried safely?
+
+Verification: both variants matched the planned statuses and deposit
+coverage across 16 seeds. A clean wheel installation generated and
+reconciled the pair. The full suite passed 846 tests and skipped 14 opt-in
+browser tests. Both Ruff checks and `git diff --check` passed.

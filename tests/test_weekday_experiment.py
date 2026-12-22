@@ -163,3 +163,31 @@ def test_weekday_cli_preserves_an_existing_output(
     assert "Choose a new --out directory" in capsys.readouterr().err
     assert (output / "scenario_manifest.json").read_bytes() == manifest
     assert (output / "control" / "pos_totals.csv").read_bytes() == totals
+
+
+def test_weekday_cli_can_retry_after_an_incomplete_write(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failure after both variants are staged leaves no partial experiment."""
+    output = tmp_path / "weekday"
+
+    def fail_manifest(path: Path, *args: object, **kwargs: object) -> int:
+        assert path.name == "scenario_manifest.json"
+        assert (path.parent / "control" / "shifts.csv").is_file()
+        assert (path.parent / "comparison" / "shifts.csv").is_file()
+        raise OSError("simulated manifest write failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_text", fail_manifest)
+        assert main(["weekday-data", "--out", str(output)]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "simulated manifest write failure" in captured.err
+    assert list(tmp_path.iterdir()) == []
+
+    assert main(["weekday-data", "--out", str(output)]) == 0
+    assert {path.name for path in output.iterdir()} == {
+        "control",
+        "comparison",
+        "scenario_manifest.json",
+    }
