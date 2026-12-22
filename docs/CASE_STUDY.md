@@ -12,6 +12,12 @@ physical drawers and bank records were reconciled with the comparison
 inputs. Both variants used seed 42 and the default $1.00 variance
 tolerance.
 
+![Four bars of 12 imported shifts each. R1 Tuesday comparison has six short shifts. R2 Saturday comparison has three unknown variances and zero short shifts among nine known. Both control groups have all 12 variances known and zero shortages.](weekday-outcomes.png)
+
+Each bar uses the `analyze-weekdays` counts. The segments are short shifts,
+known variances without a shortage, and unknown variances. The chart shows
+only the two groups whose results differ between variants.
+
 | Register and weekday | Variant | Known variances / imported shifts | Short / known | Shortage per $1,000 cash sales |
 | --- | --- | ---: | ---: | ---: |
 | R1 Tuesday | Control | 12 / 12 (100%) | 0 / 12 (0%) | $0.00 |
@@ -61,6 +67,9 @@ drawercheck analyze-weekdays --db data/private/weekday-experiment/control.db
 drawercheck analyze-weekdays --db data/private/weekday-experiment/comparison.db
 ```
 
-Each command emits 14 register-weekday groups. The tests verify the paired
-differences, the empty-denominator cases, and exact sums beyond SQLite's
-integer range. [Analysis tests](../tests/test_weekday_analysis.py)
+Each command emits 14 register-weekday groups. To check the chart, use
+`short_closings` for the short segment. Subtract it from
+`known_variance_closings` for the known segment without a shortage. Subtract
+`known_variance_closings` from `imported_shifts` for the unknown segment.
+The tests verify the paired differences, the empty-denominator cases, and
+exact sums beyond SQLite's integer range. [Analysis tests](../tests/test_weekday_analysis.py)

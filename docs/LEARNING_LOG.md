@@ -2074,3 +2074,17 @@ tests skipped. Both Ruff checks and `git diff --check` passed.
 Verification: all 28 groups across the paired experiment matched after
 renaming the field. The full suite passed 851 tests and skipped 14 opt-in
 browser tests. Both Ruff checks and `git diff --check` passed.
+
+## 2026-12-22: Portfolio Step 4, Block 1
+
+- Added a case-study chart from the seed-42 CLI results and surfaced its
+  findings and SQL query in the README.
+- Learned that keeping unknown counts in a separate segment makes a
+  zero-shortage result easier to interpret alongside incomplete coverage.
+- Interview question: When would you show absolute counts beside a rate
+  in a chart comparing two groups?
+
+Verification: generated, imported, and reconciled both 168-shift variants
+in fresh databases. Visually checked the chart against the four rows from
+`analyze-weekdays`. The full suite passed 851 tests and skipped 14 opt-in
+browser tests. Both Ruff checks and `git diff --check` passed.

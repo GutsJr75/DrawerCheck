@@ -45,8 +45,13 @@ SQLite progress handler interrupts the lookup if it reaches the test's
 1,000-instruction limit, so the test measures database work independently
 of machine speed. [Lookup test](tests/test_workload.py)
 
-See the [weekday case study](docs/CASE_STUDY.md) for a paired 12-week SQL
-analysis of shortages and missing counts.
+**Six short Tuesdays and three Saturdays with missing counts.** In a paired
+12-week fictional experiment, the analysis showed shortages on 6 of 12
+R1 Tuesdays after the comparison inputs omitted recorded paid-outs. R2 had
+zero shortages among its nine counted Saturdays, with three counts missing.
+The SQLite analysis reports both shortage rate and count coverage.
+[Case study and chart](docs/CASE_STUDY.md#findings)
+[Weekday SQL query](src/drawercheck/sql/analytics/weekday_shortages.sql)
 
 ## What a result looks like
 

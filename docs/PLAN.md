@@ -300,6 +300,11 @@ continues to use only the Python standard library at runtime.
      follow-up names the coverage denominator `imported_shifts` and verifies
      that both rows count when two closings share a register and date.
      [Case study](CASE_STUDY.md)
+4. **Show the weekday findings.**
+   - **Block 1, complete:** generated a single chart from two fresh
+     seed-42 CLI runs, with short, known without shortage, and unknown
+     counts displayed separately. The README links the finding to the
+     chart and the query. [Figure and results](CASE_STUDY.md#findings)
 
 #### Weekday experiment
 
