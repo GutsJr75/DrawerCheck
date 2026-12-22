@@ -26,6 +26,10 @@
   report. The demo gives two deposit leads on days with balanced drawers
   and preserves the unknown expected deposit on September 25.
   [Run the analysis](../README.md#analyze-deposit-review-leads-with-sql)
+- **Portfolio Step 3, Block 1 complete (2026-12-22):** audited the default
+  demo and specified a paired 12-week fictional dataset for the weekday
+  coverage analysis. Dataset generation is the next Step 3 block.
+  [Weekday experiment](#weekday-experiment)
 - **M11 block 1 complete locally (authorized 2026-11-04):** the fictional
   closing walkthrough, field mapping, expected answers, task script, and
   observation sheet are in [M11_BLOCK1.md](M11_BLOCK1.md), with the
@@ -237,7 +241,7 @@ continues to use only the Python standard library at runtime.
 
 1. **Verify and present the existing project.**
    - **Block 1, complete:** confirm the published repair and passing GitHub
-  matrix, update the status docs, and select the README examples below.
+     matrix, update the status docs, and select the README examples below.
    - **Block 2, pending:** check the public M11 workflow with fictional data.
      Record the observed site version when available and the results of Close
      a drawer, Review a drawer, recount, and closing-sheet download.
@@ -257,9 +261,56 @@ continues to use only the Python standard library at runtime.
      unknown, delayed deposits, and exact totals above SQLite's integer range.
    - **Later block:** add the rolling shortage query with deterministic
      ordering and the existing history-window semantics.
-3. **Review the need for more data.** Consider a separate deterministic dataset
-   or a fictional CSV adapter if a specific analysis or ingestion example
-   calls for it. Preserve the 60-shift golden fixture.
+3. **Test a weekday pattern on a separate fictional dataset.**
+   - **Block 1, complete:** audit the golden fixture and specify the
+     [weekday experiment](#weekday-experiment). The demo remains the reference
+     for the exact 18 review leads.
+   - **Block 2, pending:** generate the paired datasets and verify the CSVs
+     import and reconcile independently under the existing policies.
+   - **Block 3, pending:** run a weekday SQL analysis and write a short case
+     study with the findings, coverage, and limitations.
+
+#### Weekday experiment
+
+**Question.** Can a reviewer find a recurring drawer discrepancy by register
+and weekday while seeing gaps in count coverage? The 60-shift demo has 7 to
+10 shifts with known variances per weekday and only six short shifts in
+total. R1 cash sales go from $1,001.14 to $6,805.21 over that month because
+the generator adds roughly $200 per day to keep deposit amounts distinct.
+Those inputs support the golden tests and the worked September examples.
+[Demo scenarios](DEMO_SCENARIOS.md) [Generator](../src/drawercheck/demo.py)
+
+**Inputs.** Use one fictional store, two registers, and 12 complete weeks
+starting Monday, October 5, 2026. Each variant has 168 scheduled closings
+and a separate SQLite database. Generate canonical CSVs with a local seeded
+random generator. Keep cash sales within a bounded range with a repeatable
+weekday effect and seeded variation. Keep ordinary count differences within
+75 cents. Use the same underlying physical counts, cash movements, and bank
+entries in both variants. In the control, record a $25 cash paid-out for R1
+on Tuesdays in weeks 1, 3, 5, 7, 9, and 11. In the comparison, omit that
+paid-out from the POS totals for those sessions and omit the R2 counts on
+Saturdays in weeks 3, 7, and 11. Store those nine planned changes in a
+separate scenario manifest for validation.
+
+**Analysis.** Group by register and business weekday. Report scheduled
+closings, closings with known variance, shortages beyond the saved
+tolerance, and known cash sales for the shifts used in the monetary
+comparison. Use known-variance closings as the shortage-rate denominator
+and scheduled closings as the denominator for known-variance coverage.
+For the amount short per $1,000 in cash sales, use shifts with a known
+variance and positive cash sales. Sum the absolute shortages beyond
+tolerance and divide by the total cash sales over those eligible shifts,
+then scale to $1,000. A group without an eligible denominator has an
+unknown rate.
+
+**Acceptance checks.** The same seed reproduces both variants. Both import
+and reconcile using separate databases. R1 Tuesdays show 0 of 12 short
+closings in the control and 6 of 12 in the comparison. R2 Saturdays show
+9 of 12 known variances in the comparison, with three unknowns. The manifest
+checks the generated evidence and stays outside the analysis query.
+Present the results as recovery of a designed pattern in fictional data.
+Consider a CSV adapter or a larger workload if a later analysis calls for
+one.
 
 ## Working agreement
 

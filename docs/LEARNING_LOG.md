@@ -1913,3 +1913,20 @@ outside the checkout and reproduced the September 16 missing entry,
 September 21 $100 difference, and September 25 unknown expected amount.
 SQLite 3.53.1's query plan used the two day-level primary key indexes for
 the joins.
+
+## 2026-12-22: Portfolio Step 3, Block 1
+
+- Audited the committed demo and specified paired 12-week datasets for a
+  register-by-weekday analysis. The plan fixes which paid-outs and counts
+  to omit, the denominators, and the expected results.
+- Learned that weekday groups in the 60-shift demo have 7 to 10 known
+  variances, while its sales ramp reflects the needs of deposit tests.
+  The paired datasets allow one controlled change to the recorded cash
+  movements and a separate check on missing counts.
+- Interview question: How would you report shortage rates when some shifts
+  are missing cash counts?
+
+Verification: imported and reconciled the existing demo in a fresh database.
+It returned 52 balanced, six short, one over, and one incomplete shift,
+with 18 review leads. Local pytest passed 828 tests and skipped 14 opt-in
+browser cases. Both Ruff checks passed.
