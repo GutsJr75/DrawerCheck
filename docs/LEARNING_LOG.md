@@ -1996,3 +1996,18 @@ Verification: 24 focused tests and 835 full-suite tests passed. The full
 suite skipped 14 opt-in browser tests. Both Ruff checks passed. A clean
 wheel install returned three qualifying shortages on September 14 and
 four on September 18, each in a ten-shift window.
+
+## 2026-12-22: Rolling shortage review follow-up
+
+- Aligned the window query with the project's positional SQL parameters.
+  Added CLI tests for help, unreconciled input, and an empty qualifying
+  result. Clarified that a check applies to the whole window.
+- Learned that a completed check can return an empty JSON list, while a
+  database without reconciled dates should return an error.
+- Interview question: How would you verify that Python and SQL agree when
+  a rolling window includes tied timestamps or unknown variances?
+
+Verification: compared SQL and Python R04 across 48 seeded history and
+policy combinations. The installed wheel reproduced both demo windows.
+The full suite passed 839 tests with 14 opt-in browser tests skipped.
+Both Ruff checks and `git diff --check` passed.

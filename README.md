@@ -329,10 +329,11 @@ After reconciling the full fictional demo as shown above, run:
 drawercheck analyze-shortages --db portfolio-demo.db
 ```
 
-The command returns JSON for shifts whose rolling history meets the saved
-R04 policy. With the default policy, the demo shows three qualifying
-shortages in the window ending September 14 and four in the window ending
-September 18. Both windows contain ten shifts.
+The command uses the saved R04 policy and requires a completed reconciliation
+across all imported dates. It returns a JSON list of qualifying windows,
+or `[]` when none qualify. With the default policy, the demo shows three
+qualifying shortages in the window ending September 14 and four in the
+window ending September 18. Both windows contain ten shifts.
 
 | Shift | Shifts in window | Qualifying shortages |
 | --- | ---: | ---: |
@@ -342,9 +343,10 @@ September 18. Both windows contain ten shifts.
 The query uses a SQLite `ROWS` window per cashier, ordered by business date,
 opening time, and shift code. Every shift occupies one position, including
 the current shift and any open or incomplete shifts. A known shortage at
-or above the saved warning threshold adds to the tally. A qualifying window
-is a lead to review the records. Python supplies the exact integer-cent
-comparison and SQL counts the qualifying shifts.
+or above the saved warning threshold adds to the tally. A window can qualify
+even when its current shift is within tolerance or has unknown cash. A
+qualifying window is a lead to review the records. Python supplies the exact
+integer-cent comparison and SQL counts the qualifying shifts.
 [SQL query](src/drawercheck/sql/analytics/rolling_shortages.sql)
 [Tests](tests/test_analytics.py)
 

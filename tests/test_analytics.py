@@ -121,11 +121,12 @@ def test_deposit_analysis_distinguishes_ambiguity_from_unexpected_entries(
     }
 
 
-def test_analyze_deposits_rejects_unreconciled_database(
-    demo_database: Path, capsys: pytest.CaptureFixture
+@pytest.mark.parametrize("command", ["analyze-deposits", "analyze-shortages"])
+def test_analysis_rejects_unreconciled_database(
+    demo_database: Path, capsys: pytest.CaptureFixture, command: str
 ) -> None:
     """Return a useful error before running SQL when results are unavailable."""
-    assert main(["analyze-deposits", "--db", str(demo_database)]) == 1
+    assert main([command, "--db", str(demo_database)]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "Run `drawercheck reconcile` first." in captured.err
@@ -238,6 +239,18 @@ def test_analyze_shortages_matches_saved_r04(
         for flag in result.flags
         if flag.rule_code == "R04_REPEAT_SHORT"
     ]
+
+
+def test_analyze_shortages_returns_empty_json_when_no_window_qualifies(
+    demo_database: Path, capsys: pytest.CaptureFixture
+) -> None:
+    """A completed reconciliation with no qualifying windows succeeds."""
+    reconcile(demo_database, Config(min_shifts=10))
+
+    assert main(["analyze-shortages", "--db", str(demo_database)]) == 0
+    captured = capsys.readouterr()
+    assert json.loads(captured.out) == []
+    assert captured.err == ""
 
 
 def test_shortage_window_keeps_open_and_unknown_shifts(worked_shift: Shift) -> None:

@@ -123,13 +123,8 @@ def shortage_review_rows(
                 for result in shifts
             ),
         )
+        preceding_shifts = config.window - 1
         return [
             dict(row)
-            for row in con.execute(
-                query,
-                {
-                    "preceding_shifts": config.window - 1,
-                    "min_shortages": config.min_shifts,
-                },
-            )
+            for row in con.execute(query, (preceding_shifts, config.min_shifts))
         ]

@@ -276,6 +276,7 @@ continues to use only the Python standard library at runtime.
      `ROWS` window per cashier. It reproduces the saved R04 leads under
      the default and custom policies. Python compares exact cents before SQL
      counts shortages, so large variances need no SQLite numeric conversion.
+     The review verified the empty result and unreconciled input through the CLI.
 3. **Test a weekday pattern on a separate fictional dataset.**
    - **Block 1, complete:** audit the golden fixture and specify the
      [weekday experiment](#weekday-experiment). The demo remains the reference

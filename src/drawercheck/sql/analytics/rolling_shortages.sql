@@ -1,5 +1,6 @@
 -- Count qualifying shortages over the current and preceding shifts per cashier.
 -- Keep open and incomplete shifts in the window so older shortages expire.
+-- Bind the number of preceding shifts first and the minimum shortage count second.
 WITH rolling AS (
     SELECT
         shift_code,
@@ -12,7 +13,7 @@ WITH rolling AS (
     WINDOW shift_window AS (
         PARTITION BY cashier_id
         ORDER BY business_date, opened_at, shift_code
-        ROWS BETWEEN :preceding_shifts PRECEDING AND CURRENT ROW
+        ROWS BETWEEN ? PRECEDING AND CURRENT ROW
     )
 )
 SELECT
@@ -22,5 +23,5 @@ SELECT
     shifts_in_window,
     shortages_in_window
 FROM rolling
-WHERE shortages_in_window >= :min_shortages
+WHERE shortages_in_window >= ?
 ORDER BY business_date, opened_at, shift_code;
