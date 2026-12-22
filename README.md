@@ -21,6 +21,10 @@ to install.
 2. Open a drawer from the results to see how its expected cash was worked out.
 3. Download a report to keep a copy.
 
+[Explore analytics](https://drawercheck.onrender.com/analytics) to see
+how two balanced drawers can still leave a $100 deposit difference.
+The report includes all three SQL queries and the commands to run them.
+
 To try uploads, select **Upload demo CSVs** and use the seven example files
 provided on that screen. To enter one drawer by hand, select **Close a
 drawer** and follow the [walkthrough](#check-one-drawer-by-hand). Use fictional
@@ -462,9 +466,13 @@ pip install -e ".[dev,web]"
 pytest -q
 ```
 
-Optional browser checks drive Google Chrome and WebKit through Playwright.
-They are skipped unless you point to a Playwright install, and you can name an
-installed WebKit build if it differs from Playwright's default:
+The optional [Browser checks workflow](.github/workflows/browsers.yml)
+runs the Flask app locally on a GitHub runner in Chrome and WebKit.
+Maintainers can start it from Actions or with `gh workflow run browsers.yml`.
+The regular Python jobs skip these cases.
+
+To run them locally, point to a Playwright install. Set
+`DRAWERCHECK_WEBKIT_EXECUTABLE` only when using a separate WebKit build.
 
 ```sh
 DRAWERCHECK_PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright \
@@ -482,6 +490,7 @@ The app is created by `drawercheck.web:create_app()`.
 | Request | Sends | Returns |
 | --- | --- | --- |
 | `GET /` | Nothing | The website page, with its local styles and fonts |
+| `GET /analytics` | Nothing | A fixed fictional report with three SQL queries |
 | `POST /api/demo` | Nothing | Full results for the built-in example |
 | `POST /api/check` | The seven CSV files | Full results for those files |
 | `POST /api/drawer` | One drawer's entries as JSON | That drawer's result and which checks ran, for the Close a drawer page; see the [contract](docs/M11_CONTRACT.md). |
@@ -586,6 +595,11 @@ Libraries and tools, in plain language:
 These are the checks actually observed, with their dates. Nothing here is
 inferred from a local run.
 
+- **Analytics and Results, 2026-12-22.** Chrome 159 passed the public
+  Start, Analytics, Results and Drawer flow, including filter restoration.
+  All nine fetched static files matched `9ac131e`. The site does not expose
+  its server commit. [Core checks](https://github.com/GutsJr75/DrawerCheck/actions/runs/51179479757)
+  passed on Python 3.12, 3.13 and 3.14.
 - **Hosted release:** on 2026-10-28 the public assets matched block 7 commit
   `62650f9`. Chrome and WebKit each passed the public example, fake upload,
   reports, and refresh checks. See the [hosted evidence](docs/M10_BLOCK7_HOSTED.md).

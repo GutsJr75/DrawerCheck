@@ -27,4 +27,11 @@ jobs:
       - name: Exercise the local Flask app in both browsers
         run: |
           export DRAWERCHECK_PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright"
-          python -m pytest tests/test_web_browser.py -v
+          set -o pipefail
+          python -m pytest tests/test_web_browser.py -v --tb=short --color=no | tee "$RUNNER_TEMP/browser.log"
+      - name: Summarize browser failures on the run page
+        if: failure()
+        run: |
+          if test -f "$RUNNER_TEMP/browser.log"; then
+            grep -E '^(FAILED |E +)' "$RUNNER_TEMP/browser.log" | head -50 | sed 's/^/::error::/'
+          fi
