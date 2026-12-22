@@ -50,6 +50,10 @@
   groups reconciled shifts by register and weekday. The seed-42 case
   study records the Tuesday shortage and Saturday coverage results with
   their denominators. [Case study](CASE_STUDY.md)
+- **Portfolio Step 4, Block 1 complete (2026-12-22):** published the
+  weekday chart and README highlights in `9b7c4a3`. The follow-up explains
+  why six short Tuesdays produced zero R04 repeat alerts and adds a
+  [SQL interview walkthrough](INTERVIEW_NOTES.md#sql-interview-walkthrough).
 - **M11 block 1 complete locally (authorized 2026-11-04):** the fictional
   closing walkthrough, field mapping, expected answers, task script, and
   observation sheet are in [M11_BLOCK1.md](M11_BLOCK1.md), with the

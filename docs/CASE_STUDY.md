@@ -33,6 +33,14 @@ The bank deposits still matched on those dates because the physical
 counts and safe drops stayed the same. For review, the relevant records
 are the POS totals and paid-out receipts for the six shifts.
 
+**Why did six shortages produce zero repeat alerts?** All six exceeded
+R04's $5 cutoff. The rule requires three qualifying shortages within
+one cashier's last ten shifts. The six shortages alternated between two
+fictional cashier IDs and occurred 14 shifts apart in each history.
+Each ten-shift window contained at most one shortage. Grouping by
+register and weekday across all 12 weeks revealed the recurring pattern
+on R1. [Rolling window SQL](../src/drawercheck/sql/analytics/rolling_shortages.sql)
+
 **R2 Saturdays.** Nine known variances yielded zero shortages. The other
 three shifts lacked counts, leaving their variances and expected daily
 deposits unknown. The bank file still contained those three entries.
@@ -65,10 +73,13 @@ Then run:
 ```sh
 drawercheck analyze-weekdays --db data/private/weekday-experiment/control.db
 drawercheck analyze-weekdays --db data/private/weekday-experiment/comparison.db
+drawercheck analyze-shortages --db data/private/weekday-experiment/comparison.db
 ```
 
-Each command emits 14 register-weekday groups. To check the chart, use
-`short_closings` for the short segment. Subtract it from
+The first two commands each emit 14 register-weekday groups. The last
+returns `[]` because no cashier window met the R04 threshold.
+
+To check the chart, use `short_closings` for the short segment. Subtract it from
 `known_variance_closings` for the known segment without a shortage. Subtract
 `known_variance_closings` from `imported_shifts` for the unknown segment.
 The tests verify the paired differences, the empty-denominator cases, and

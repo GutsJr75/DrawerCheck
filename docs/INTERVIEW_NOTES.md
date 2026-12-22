@@ -1,30 +1,35 @@
 # Interview and project-sharing notes
 
-DrawerCheck is a personal learning project with fictional data. These notes
-describe the core, M9 block 1 R03 heuristic, and M10 redesigned website.
+DrawerCheck is a personal learning project with fictional data. For a code
+interview, walk through the public demo and the shared Python calculations.
+For a data interview, start with the six Tuesday shortages in the
+[weekday case study](CASE_STUDY.md#findings).
+
 Final local M10 checks cover all screens in Chrome and WebKit. Block 7 commit
 `62650f9` has observed passing CI, matching public assets, and verified fixes
 in both browsers. The public example and
 fake upload both returned 18 leads on 2026-10-28.
 [Open the public demo](https://drawercheck.onrender.com), or use the
 offline sample report if the free server is waking up. The
-[core checklist](CORE_CHECKLIST.md) and [M10 checklist](M10_CHECKLIST.md) record
-what was tested, how it was checked, and what remains unverified.
+[core checklist](CORE_CHECKLIST.md), [M10 checklist](M10_CHECKLIST.md), and
+[closing workflow checklist](M11_CHECKLIST.md) record what was tested and
+what remains unverified.
 
 ## A 30-second pitch
 
-I built DrawerCheck, a Python command-line tool and public web demo that compare
-fictional cash counts with sales and bank-deposit records. Visitors can run an
-example or upload seven demo CSV files, inspect review leads, and download
-reports. Both interfaces use the same whole-cent calculations and SQLite-backed
-checks. It is a learning project, not a system used by a real business.
+I built DrawerCheck to compare fictional cash counts with sales and bank
+records. The command line and public demo share the same Python calculations.
+In a 12-week experiment, I left six paid-outs off the sales reports.
+A rolling check by cashier returned no repeat alerts. Grouping the same
+shifts by register and weekday in SQLite showed shortages on six of twelve
+Tuesdays at one register.
 
 ## A two-minute walkthrough
 
 I open the public site and choose **Try the example**. It checks 30 fixed
 business dates and two registers: 60 drawers, 4 needing review, and 18 leads in
-total. Every person and record is fictional. The other entry point,
-**Upload demo CSVs**, takes seven files. The importer validates and saves them
+total. Every person and record is fictional. **Close a drawer** checks a single
+manual entry. **Upload demo CSVs** takes seven files. The importer saves them
 within one transaction, so an invalid row rolls the import back. Errors name
 the file, physical CSV line, and field where available.
 
@@ -50,10 +55,40 @@ I open drawer **2026-09-03-R1**: $518.75 expected, $498.75 counted, and $20.00
 short. The tape explains each amount and the count sheet shows each bill and
 coin. A possible single-bill hint is a suggestion to check, not proof of a cause.
 
-Finally, I download a text, HTML, or CSV report. The HTML works offline. Public
-checks use separate temporary databases, and the browser loses its results on
-refresh or close. The command-line tool can keep its own local database. Both
-interfaces reuse the Python core; JavaScript only handles the interaction.
+Finally, I download a text, HTML, or CSV report. The HTML works offline.
+Each example or upload runs in its own temporary database. The browser
+loses its results on refresh or close. The command-line tool can keep its
+own local database. Both interfaces reuse the Python core.
+
+## SQL interview walkthrough
+
+**How can both drawers balance while the deposit is $100 short?**
+On September 21 in the 60-shift demo, both counts were within tolerance.
+The expected deposit was $10,105.90 and the bank record showed $10,005.90.
+In `analyze-deposits`, I group drawers by date before joining to daily
+deposits so each deposit appears once. A `LEFT JOIN` keeps days with unknown
+expected deposits visible even when they have no matching review lead.
+[Deposit query](../src/drawercheck/sql/analytics/balanced_drawers_deposit_review.sql)
+
+**How did you check the empty result from the rolling query?**
+I compared the SQL output of `analyze-shortages` with the repeat alerts
+saved by the Python rule R04. Both identified the same two windows in
+the demo, ending September 14 and 18. Then I used
+`weekday-data` to generate two versions of the same 168 fictional shifts.
+In the comparison, the six qualifying shortages fell at shifts 2, 16 and
+30 for one cashier ID and 8, 22 and 36 for the other. No ten-shift window
+could contain the three required for a repeat alert.
+[Rolling query](../src/drawercheck/sql/analytics/rolling_shortages.sql)
+[Parity tests](../tests/test_analytics.py)
+
+**What would you check next?** Grouping by register and weekday with
+`analyze-weekdays` pointed to R1 Tuesdays. I'd compare paid-out receipts
+with the register report. In the experiment I deliberately omitted six
+paid-outs, so I could check the result against the control. For R2
+Saturdays I'd first look for the three missing counts. The observed
+shortage rate was zero across nine known variances, with 75% coverage.
+[Weekday query](../src/drawercheck/sql/analytics/weekday_shortages.sql)
+[Reproduce the experiment](CASE_STUDY.md#reproduce)
 
 ## Eight likely questions with honest answers
 
@@ -113,7 +148,8 @@ The first five also form a short practice set for a code walkthrough.
    navigation, so there is no second cash calculation to keep in sync.
 
 2. **How are different visitors kept separate?**
-   Each request gets its own temporary directory and SQLite database. Its
+   Each example or upload gets its own temporary directory and SQLite database.
+   Manual drawer checks run in memory. For file-based checks, the
    results and report contents are prepared before the workspace is removed.
    Tests cover independent requests and cleanup on success and failure. A
    forced process kill can prevent Python cleanup, so I do not claim otherwise.
@@ -162,12 +198,15 @@ The first five also form a short practice set for a code walkthrough.
    amounts with the Python response and exercise filtering and navigation.
    [Block 7 evidence](M10_BLOCK7.md) records results and remaining gaps.
 
-## Three resume bullet options
+## Four resume bullet options
 
 Choose wording you can explain and adapt it to the space available:
 
 - Built a Python cash-reconciliation CLI and public Flask demo with synthetic
   CSV uploads, integer-cent calculations, and isolated SQLite request databases.
+- Analyzed 168 synthetic shifts using SQLite window functions and `GROUP BY`,
+  finding shortages on 6 of 12 Tuesdays at one register despite zero repeat
+  alerts by cashier.
 - Implemented seven explainable review rules, transactional imports, repeatable
   reconciliation, and text, standalone HTML, and protected CSV reports.
 - Tested malformed inputs, rollback, duplicate imports, temporary-file cleanup,

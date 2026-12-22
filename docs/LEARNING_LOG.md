@@ -2088,3 +2088,18 @@ Verification: generated, imported, and reconciled both 168-shift variants
 in fresh databases. Visually checked the chart against the four rows from
 `analyze-weekdays`. The full suite passed 851 tests and skipped 14 opt-in
 browser tests. Both Ruff checks and `git diff --check` passed.
+
+## 2026-12-22: Weekday case study and interview follow-up
+
+- Added a reproducible comparison of the rolling and weekday queries,
+  an SQL walkthrough, and a resume bullet about the fictional experiment.
+- Learned that the six shortages all met the $5 cutoff but occurred 14
+  shifts apart within each cashier history. Grouping by register and
+  weekday made the recurring Tuesday pattern visible.
+- Interview question: How would you check whether an empty SQL result
+  reflects the policy or an error in the query?
+
+Verification: SQL and the saved R04 leads agreed in three fresh databases.
+Both weekday variants returned zero repeat alerts. The September demo
+returned two. The full suite passed 851 tests and skipped 14 opt-in browser
+tests. Both Ruff checks and `git diff --check` passed.
