@@ -43,4 +43,5 @@ Python 3.12, 3.13, and 3.14. The later `main` commit `c8b0e09` also passed.
 [Repair run](https://github.com/GutsJr75/DrawerCheck/actions/runs/41965835030)
 [Main run](https://github.com/GutsJr75/DrawerCheck/actions/runs/45525912324)
 
-The deployed closing workflow awaits the [live check](M11_CHECKLIST.md).
+The deployed closing workflow passed the
+[hosted Chromium check](M11_CHECKLIST.md#hosted-closing-workflow).

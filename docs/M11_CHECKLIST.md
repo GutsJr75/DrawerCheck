@@ -22,6 +22,34 @@ on 2026-12-22.
 | Real screen reader | UNVERIFIED | Not used |
 | Actual 400% browser zoom | UNVERIFIED | Not done |
 | Hosted CI | PASS | `cb2c1ef` passed on Python 3.12, 3.13, and 3.14. The later `main` commit `c8b0e09` also passed. [Repair run](https://github.com/GutsJr75/DrawerCheck/actions/runs/41965835030) [Main run](https://github.com/GutsJr75/DrawerCheck/actions/runs/45525912324) |
-| Live public closing workflow | UNVERIFIED | Deployed Close a drawer, Review a drawer, recount, and closing-sheet download await a hosted check with fictional data |
+| Live public closing workflow | PASS in Chromium | Completed manual entry, review, recount, and closing-sheet download on 2026-12-22. [Hosted closing workflow](#hosted-closing-workflow) |
 
-The live check is the next block in the [portfolio roadmap](PLAN.md#portfolio-roadmap).
+## Hosted closing workflow
+
+On 2026-12-22, the public homepage returned HTTP 200. The served
+`app.css`, `app.js`, and `logo.svg` matched the SHA-256 hashes of those files
+in `3dcc4bb`. The asset match identifies the tested frontend files. The
+running server's commit was unavailable from the public response.
+[Public demo](https://drawercheck.onrender.com/)
+
+The hosted smoke check used Chromium 156. Its browser requests went through
+the Cloud proxy using Playwright's HTTP client with the configured CA trust.
+Starting on the homepage, the check followed **Close a drawer** and entered
+fictional [case B](M11_BLOCK1.md#the-cases).
+
+- **Close and review:** expected cash was $685.65 and the first count was
+  $665.65, for a $20.00 shortage and three review leads. Entering a fictional
+  verifier ID and note cleared the missing-sign-off lead. The cash
+  difference stayed at -$20.00.
+- **Recount:** adding one $20 bill brought the recount to $685.65. The
+  comparison showed both the original -$20.00 and the recount's $0.00.
+- **Download:** the closing sheet preserved both counts and the supplied
+  reviewer details. The downloaded HTML rendered in an offline browser
+  context, applied its print styles, and made zero HTTP requests. The sheet
+  showed the repeated-shortage and deposit checks as unavailable.
+- **Missing input:** setting the register report to unavailable produced a
+  sheet showing unknown expected cash. All four submitted checks returned
+  HTTP 200. The browser recorded zero uncaught page errors.
+
+Participant usability, screen readers, and actual 400% browser zoom remain
+open.

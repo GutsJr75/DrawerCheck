@@ -17,10 +17,13 @@
   or repair the separately diagnosed Python 3.14 CI test.
 
 - **Portfolio Step 1, Block 1 complete (2026-12-22):** checked GitHub Actions
-  and updated the verification records. The next block is the live M11
-  closing workflow check. Participant, screen-reader, and actual zoom
-  checks remain open. M12, R06, and R07 stay deferred. See the
-  [portfolio roadmap](#portfolio-roadmap) and [M11 checklist](M11_CHECKLIST.md).
+  and updated the verification records. See the
+  [portfolio roadmap](#portfolio-roadmap).
+- **Portfolio Step 1, Block 2 complete (2026-12-22):** the public M11 closing
+  flow passed in Chromium with fictional case B. The first count, recount,
+  sign-off, and download matched the expected results. Participant,
+  screen-reader, and actual zoom checks remain open. M12, R06, and R07 stay
+  deferred. [Hosted evidence](M11_CHECKLIST.md#hosted-closing-workflow)
 - **Portfolio Step 2, Block 1 complete (2026-12-22):** the offline
   `analyze-deposits` command runs a standalone SQL query over the completed
   report. The demo gives two deposit leads on days with balanced drawers
@@ -69,7 +72,7 @@
   accessibility checks in Chrome and WebKit; one fix stacks count lines at
   large text on narrow screens; readable times on the closing sheet. See
   [block 9 evidence](M11_BLOCK9.md) and the [M11 checklist](M11_CHECKLIST.md).
-  Participant, screen-reader, actual zoom, and live checks remain open.
+  Participant, screen-reader, and actual zoom checks remain open.
   A same-day repair runs every web test in CI, commits the large-text browser
   test, and makes the closing sheet follow text size.
 - **Delivered:** M0 through M8 block 7, including the command-line core, web
@@ -242,9 +245,10 @@ continues to use only the Python standard library at runtime.
 1. **Verify and present the existing project.**
    - **Block 1, complete:** confirm the published repair and passing GitHub
      matrix, update the status docs, and select the README examples below.
-   - **Block 2, pending:** check the public M11 workflow with fictional data.
-     Record the observed site version when available and the results of Close
-     a drawer, Review a drawer, recount, and closing-sheet download.
+   - **Block 2, complete:** verified live Close a drawer, Review a drawer,
+     recount, and closing-sheet download in Chromium. The served frontend
+     assets matched `3dcc4bb`.
+     [Hosted evidence](M11_CHECKLIST.md#hosted-closing-workflow)
    - **Block 3, pending:** surface two examples near the top of the README.
      On September 21 both drawers were within tolerance, while the recorded
      deposit of $10,005.90 was $100.00 below the calculated $10,105.90.
@@ -342,7 +346,7 @@ Paths below are relative to the repository root. Each milestone includes relevan
 | M8: Frontend and public demo | Responsive upload/demo screen; results, shift details, and report downloads; browser verification; deployment configuration and public smoke check. Split screen work, browser checks, and deployment into separate blocks. | `src/drawercheck/templates/`, `src/drawercheck/static/`, package-data configuration, `render.yaml`, `README.md`, `docs/{WEB_PLAN,INTERVIEW_NOTES,LEARNING_LOG}.md`, actual demo screenshots | Visitors can run the built-in demo or upload the seven synthetic CSVs, inspect results, and download all report formats. A real public URL and working flow must be observed before claiming deployment complete. Refresh career material after verification. |
 | M9: Optional rules | Authorized 2026-10-26, split into R03, R06, and R07 blocks. Start with R03 and stop for review after each block. | Relevant rule, demo, test, and documentation files | Each rule has boundary and pipeline tests, neutral wording, updated demo expectations, and core/web parity. |
 | M10: Frontend redesign | All views implemented; local checks and hosted verification complete on 2026-10-28 for runtime 62650f9. Manual gaps remain explicit. M9 R06/R07 remain separately authorized future work. Stop for next. | [REDESIGN_PLAN.md](REDESIGN_PLAN.md), [M10_CHECKLIST.md](M10_CHECKLIST.md), web presentation, tests, and design documents | Accurate counts, filter-aware navigation, preserved results/caps, responsive/accessibility evidence, dated screenshots, and separate hosted/manual status. Evidence in docs/M10_BLOCK1.md through docs/M10_BLOCK7_HOSTED.md; no automatic continuation. |
-| M11: Fictional closing workflow | All nine blocks complete locally. The repaired GitHub matrix passed. Participant, screen-reader, actual zoom, and live checks remain open. Approve and finish one block at a time. Takes priority over R06/R07. | [M11_PLAN.md](M11_PLAN.md), README, web/core adapters, templates/static files, relevant tests and evidence | A participant can count, compare, review, and export a fictional drawer without seven CSVs; unavailable checks and temporary state are explicit. Participant testing remains unverified until observed. |
+| M11: Fictional closing workflow | All nine blocks complete locally. The repaired GitHub matrix and hosted Chromium check passed. Participant, screen-reader, and actual zoom checks remain open. Approve and finish one block at a time. Takes priority over R06/R07. | [M11_PLAN.md](M11_PLAN.md), README, web/core adapters, templates/static files, relevant tests and evidence | A participant can count, compare, review, and export a fictional drawer without seven CSVs; unavailable checks and temporary state are explicit. Participant testing remains unverified until observed. |
 | M12: Local saved closing records | Future direction only. Begin with a separately approved storage/access contract; then split local serving, saving, history, review, corrections, recovery, and verification. | Future M12 plan, local web/storage code, relevant tests and documentation | Reopening preserves records, reviews do not change cash outcomes, corrections retain originals, and a verified restore recovers the full history. No public persistence or real-data readiness claim. |
 
 ## Intended structure

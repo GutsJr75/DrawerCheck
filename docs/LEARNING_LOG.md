@@ -1946,3 +1946,20 @@ browser cases. Both Ruff checks passed.
 Verification: all six focused analytics tests passed. The full suite
 passed 831 tests and skipped 14 opt-in browser cases. Both Ruff checks and
 `git diff --check` passed.
+
+## 2026-12-22: Portfolio Step 1, Block 2
+
+- Verified the public M11 close, review, sign-off, recount, and closing-sheet
+  download with fictional case B in Chromium. Recorded the observed amounts,
+  asset matches, and verification scope in the checklist and README.
+- Learned that a matching frontend hash verifies the assets served by a
+  deployment. Exercising the rendered workflow also checks how those
+  assets and the running API work together.
+- Interview question: What would a deployment smoke test catch that a
+  passing CI build or a successful homepage request could miss?
+
+Verification shows four HTTP 200 responses from the hosted drawer endpoint,
+no uncaught browser page errors, and both counts in the closing sheet.
+The downloaded HTML rendered in an offline Chromium context. The local
+suite passed 831 tests with 14 opt-in browser tests skipped. Both Ruff
+checks passed. [Hosted evidence](M11_CHECKLIST.md#hosted-closing-workflow)

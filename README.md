@@ -23,10 +23,9 @@ to install.
 
 To try uploads, select **Upload demo CSVs** and use the seven example files
 provided on that screen. To enter one drawer by hand, select **Close a
-drawer** (new; not yet checked on the public demo, see
-[Check one drawer by hand](#check-one-drawer-by-hand)). Use fictional data
-only. Results disappear when you refresh or close the page. The free server may take about a minute to wake up
-after inactivity.
+drawer** and follow the [walkthrough](#check-one-drawer-by-hand). Use fictional
+data only. Results disappear when you refresh or close the page. The free
+server may take about a minute to wake up after inactivity.
 
 ## What a result looks like
 
@@ -85,7 +84,7 @@ interview.
 | Command-line tool: imports, checks, explanations, and reports | Done |
 | Seven review rules, including the R03 swapped-digit hint | Done |
 | Website | Live at [drawercheck.onrender.com](https://drawercheck.onrender.com), with the redesigned screens |
-| Closing workflow: enter one drawer by hand, then review it | Complete locally ([M11 checklist](docs/M11_CHECKLIST.md)): manual entry, review, recount, and an offline closing sheet. Participant testing and the public site remain unverified |
+| Closing workflow: enter one drawer by hand, then review it | Live. Manual entry, review, recount, and closing-sheet download passed a hosted Chromium check. [M11 checklist](docs/M11_CHECKLIST.md) |
 | Optional rules R06 and R07 | Deferred until after the closing workflow |
 
 Test, CI, hosting, and accessibility evidence is under
@@ -491,9 +490,12 @@ inferred from a local run.
 - **M11 closing workflow, local checks:** 838 tests with browser
   checks enabled, 14 committed Chrome and WebKit browser cases, 128
   accessibility scans without violations, and 96 text-size and reflow checks.
-  Participant testing, a real screen reader, actual 400% zoom, and
-  the deployed M11 flow remain unverified. See the
-  [M11 checklist](docs/M11_CHECKLIST.md).
+  Participant testing, a real screen reader, and actual 400% zoom remain
+  unverified. [M11 checklist](docs/M11_CHECKLIST.md)
+- **M11 closing workflow, hosted check:** on 2026-12-22, Chromium completed
+  the fictional Close a drawer, Review a drawer, recount, and closing-sheet
+  download against the public demo. Its CSS, JavaScript, and logo matched
+  the files in `3dcc4bb`. [Hosted evidence](docs/M11_CHECKLIST.md#hosted-closing-workflow)
 - **M11 repair, GitHub Actions:** the repair commit `cb2c1ef` passed the
   Python 3.12, 3.13, and 3.14 matrix. The later `main` commit `c8b0e09`
   also passed. Both runs were checked on 2026-12-22.
@@ -502,7 +504,7 @@ inferred from a local run.
 
 ## More documentation
 
-- [Closing workflow plan](docs/M11_PLAN.md) and [walkthrough](docs/M11_BLOCK1.md): the planned manual-entry path.
+- [Closing workflow plan](docs/M11_PLAN.md) and [walkthrough](docs/M11_BLOCK1.md) for the manual-entry path.
 - [Closing workflow checklist](docs/M11_CHECKLIST.md): what M11 verified and what is still open.
 - [Redesign checklist](docs/M10_CHECKLIST.md): verification and open checks.
 - [How it works](docs/HOW_IT_WORKS.md): formulas, a worked example, and every rule.
