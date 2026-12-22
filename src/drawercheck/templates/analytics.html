@@ -49,7 +49,7 @@
         <div>
           <p class="period">Demo Store #001, September 21, 2026</p>
           <h1 id="deposit-title">Two balanced drawers, a $100 deposit gap</h1>
-          <p class="lead">Both counts were within $1.00 of the register totals. The bank
+          <p class="lead">Both drawers were within $1.00 of their expected cash. The bank
             recorded $100 less than the expected deposit.</p>
           <p>Each register contributes the counted cash and safe drops, less the
             $200 kept for the next shift.</p>
@@ -119,7 +119,8 @@ drawercheck analyze-deposits --db demo.db
           </tbody>
         </table>
       </div>
-      <p class="hint">Counted shows shifts with counts out of all imported shifts. Short uses only counted shifts.
+      <p class="hint">Counted shows closed shifts with both cash counts and register totals out of all imported shifts.
+        Short uses only those closed shifts.
         The rate per $1,000 also requires positive cash sales.</p>
       <p><strong>Why were there no repeat alerts?</strong> All six shortages exceeded $5.
         They alternated between two cashier IDs, falling 14 shifts apart in each history.

@@ -293,6 +293,11 @@ records, not a balanced drawer. Calculated outputs carry no tick. Keep the
 definitions in their existing native disclosure. The always-visible server
 sleep explanation is removed; the five-second request notice remains.
 
+Analytics UI Block 2 gives "Try the example" the primary button and
+"Explore analytics" the secondary button. Both span narrow screens.
+Keep "Upload demo CSVs" and "Close a drawer" as links below them. A
+short list describes the demo, queries and comparison period.
+
 "How a check works" follows the title/tape group after a topic gap. Use a
 native ordered list for Count, Compare, Review because these are real steps.
 The list fits three columns on desktop and stacks on phones, using existing

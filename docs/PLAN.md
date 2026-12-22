@@ -2,6 +2,10 @@
 
 ## Where things stand
 
+- **Analytics UI Block 2 complete locally (2026-12-22).** Start gives
+  the example and analytics priority. Uploads and manual entry stay
+  directly accessible. [Start and report screenshots](screenshots/2026-12-22-analytics-block2/)
+
 - **Analytics UI Block 1 complete locally (2026-12-22).** Start links to the
   new report. [Desktop and phone screenshots](screenshots/2026-12-22-analytics-block1/)
   show the fictional examples. [Remaining UI work](#analytics-and-usability)
@@ -364,9 +368,12 @@ one.
    the fictional results offline and compare them with fresh queries in
    tests. This keeps database work out of the request and avoids storing
    visitor data. Show SQL and reproduction steps on demand.
-2. **Next.** Simplify Start and navigation, distinguish the two main paths
-   from uploads and manual entry, and align actions on small screens.
-3. Separate variance counts from review leads in Results. Improve scanning,
+2. **Complete locally.** Keep navigation on Start so opening the separate
+   report is a deliberate choice before entering data. Both buttons span
+   narrow screens. The facts stack at large text sizes. The weekday table
+   is narrower, with a clearer description of eligible shifts. Fixed a
+   narrow count sheet overflow found in Chromium at 200% text.
+3. **Next.** Separate variance counts from review leads in Results. Improve scanning,
    section navigation and the Level filter.
 4. Check the combined flow in Chrome and WebKit, including narrow screens,
    enlarged text and the hosted site after deployment.

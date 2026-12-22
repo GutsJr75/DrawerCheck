@@ -22,7 +22,8 @@ async function sheetFits(page, sheetSelector, field) {
       inputs: inputs.length,
       outside: inputs.filter((input) => input.getBoundingClientRect().right > box.right + 1).length,
       sideways: sheet.scrollWidth - sheet.clientWidth,
-      page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      // A reserved scrollbar gutter can make the content narrower than the viewport.
+      page: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
       stacked: getComputedStyle(sheet.querySelector("th")).display === "block",
     };
   }, { sheetSelector, field });
@@ -43,6 +44,20 @@ async function checkSheet(page, sheetSelector, field, label) {
     : webkit.launch(webkitPath ? { executablePath: webkitPath } : {}));
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 900 } });
+    await page.goto(base);
+    await page.evaluate(() => document.fonts.ready);
+    for (const size of ["100%", "200%"]) {
+      await enlarge(page, size);
+      const start = page.locator("#view-start");
+      const actions = start.locator(".actions .button:visible");
+      assert.deepEqual(await actions.allTextContents(), ["Try the example", "Explore analytics"]);
+      const width = await start.evaluate((el) => el.clientWidth);
+      for (const action of await actions.all()) {
+        assert.equal(await action.evaluate((el) => el.offsetWidth), width);
+      }
+      assert.equal(await start.evaluate((el) => el.scrollWidth), width, `Start at ${size}`);
+    }
+    await enlarge(page, "");
     await page.goto(`${base}/#/close`);
     await checkSheet(page, "#view-close .entry-paper", "counts", "Close count sheet");
     console.log(`${engine}: the Close count sheet keeps every box on screen at 200% text in 320 px`);

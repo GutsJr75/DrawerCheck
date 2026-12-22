@@ -2119,3 +2119,24 @@ from the page reproduced the examples. Local Chromium checks covered
 keyboard navigation, JavaScript disabled and 320 to 1,280 px widths at
 normal and 200% text sizes. At enlarged text, narrow tables scroll within
 their own regions. WebKit and live verification remain pending.
+
+## 2026-12-22: Analytics UI, Block 2
+
+- Promoted the report alongside the demo on Start, kept direct links to
+  uploads and manual entry, and clarified the weekday coverage table.
+- Learned that a wide viewport can still leave little room for enlarged
+  text. Container queries let the facts stack when their space runs out.
+  The count sheet also needed wrapping labels and inputs that fit the column.
+- Interview question: How would you distinguish a reserved scrollbar
+  gutter from real content overflow in a browser test?
+
+The default suite passed 855 tests and skipped 14 optional browser cases.
+Both Ruff checks passed. CSS and JavaScript total 83,914 of 90,000 bytes.
+Start fit at eight widths from 320 to 1,280 px and four text sizes from
+100% to 200%. All four actions worked at both ends of the width range.
+
+Six of seven browser cases passed using system Chromium in place of Chrome.
+The seventh verified downloads before browser policy blocked opening a
+local file URL. A separate offline check loaded the downloaded HTML into
+the page and passed, including print styles. Opening the file directly,
+WebKit and the hosted changes remain unverified.

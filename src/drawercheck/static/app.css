@@ -439,6 +439,11 @@ main {
   margin: 0 0 var(--space-3);
 }
 
+#view-start {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
 .start-grid {
   display: grid;
   gap: var(--space-7);
@@ -448,7 +453,76 @@ main {
   min-width: 0;
 }
 
-@media (min-width: 64em) {
+.start-grid .lead {
+  max-width: 37rem;
+  text-wrap: pretty;
+}
+
+.start-grid .actions {
+  margin-bottom: var(--space-3);
+}
+
+.start-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+}
+
+.start-links a {
+  padding-block: var(--space-2);
+}
+
+.demo-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-6);
+  max-width: 37rem;
+  margin: var(--space-6) 0 0;
+  padding: var(--space-5) 0 0;
+  border-top: 1px solid var(--control);
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.demo-facts strong {
+  display: block;
+  color: var(--text);
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 28rem) {
+  .start-grid .button {
+    width: 100%;
+    padding-inline: var(--space-2);
+  }
+
+  .start-links {
+    justify-content: space-between;
+    column-gap: var(--space-2);
+  }
+
+  .demo-facts {
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    margin-top: var(--space-4);
+  }
+}
+
+@container (max-width: 16rem) {
+  .demo-facts {
+    display: grid;
+  }
+
+  .demo-facts strong {
+    display: inline;
+    font-size: inherit;
+  }
+}
+
+@container (min-width: 59rem) {
   .start-grid {
     grid-template-columns: minmax(0, 1fr) 22rem;
     align-items: start;
@@ -1393,6 +1467,15 @@ html {
   container-type: inline-size;
 }
 
+.count-entry th {
+  white-space: nowrap;
+}
+
+.count-entry input {
+  width: 5.5rem;
+  text-align: right;
+}
+
 /* With enlarged text on a narrow screen, each line stacks its label above its box.
    The width is in rem, so it grows with the text and normal text keeps two columns. */
 @container (max-width: 12.5rem) {
@@ -1403,6 +1486,10 @@ html {
 
   .count-entry thead {
     display: none;
+  }
+
+  .count-entry th {
+    white-space: normal;
   }
 
   .count-entry td {
@@ -1417,15 +1504,6 @@ html {
 
 .count-entry caption {
   text-align: left;
-}
-
-.count-entry th {
-  white-space: nowrap;
-}
-
-.count-entry input {
-  width: 5.5rem;
-  text-align: right;
 }
 
 .drop-rows {

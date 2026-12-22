@@ -119,12 +119,20 @@
 
 .analysis figure img {
   display: block;
-}
-
-.analysis figure img {
   width: 100%;
   height: auto;
   border-radius: var(--radius-control);
+}
+
+@media (prefers-color-scheme: dark) {
+  .analysis figure img {
+    border: var(--space-1) solid var(--surface);
+    border-radius: var(--radius-panel);
+  }
+}
+
+#weekdays .table-scroll {
+  max-width: 44rem;
 }
 
 .analysis figcaption,
