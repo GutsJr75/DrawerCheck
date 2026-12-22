@@ -85,6 +85,7 @@
   let results = null;
   let sortedLeads = [];
   let drawerGroups = new Map();
+  let dayGroups = new Map();
   let reviewOrder = [];
   let leadDates = new Set();
   let shiftsByCode = new Map();
@@ -393,7 +394,7 @@
     return row;
   }
 
-  function leadDetails(flags, context, overall = flags) {
+  function leadDetails(flags, context, overall) {
     const detail = element("details", "lead-details");
     const summary = element("summary");
     const labels = leadList.dataset;
@@ -435,10 +436,10 @@
   function dayGroup(date, flags) {
     const row = element("li", "drawer-group");
     row.dataset.day = date;
-    const detail = leadDetails(flags, formatDate(date));
-    const first = flags[0].rule_code;
+    const detail = leadDetails(flags, formatDate(date), dayGroups.get(date));
+    const titles = new Set(flags.map(flag => results.labels.rules[flag.rule_code] ?? flag.rule_code));
     row.append(element("h4", "", formatDate(date)),
-      element("p", "lead-meta", results.labels.rules[first] ?? first), detail);
+      element("p", "lead-meta", [...titles].join(", ")), detail);
     const codes = shiftsByDate.get(date) ?? [];
     if (codes.length) {
       const drawers = element("p", "lead-drawers", `${fill(leadList.dataset.dayDrawers, { date: formatDate(date) })} `);
@@ -684,6 +685,7 @@
     results = payload;
     sortedLeads = sortLeads(payload.flags);
     drawerGroups = groupLeads(sortedLeads.filter(flag => flag.shift_id !== null), "shift_code");
+    dayGroups = groupLeads(sortedLeads.filter(flag => flag.shift_id === null), "business_date");
     leadDates = new Set(payload.flags.map((flag) => flag.business_date));
     shiftsByCode = new Map(payload.shifts.map((item) => [item.shift.shift_code, item]));
     shiftsByDate = new Map();

@@ -412,11 +412,14 @@ This replaces the flat-list portion of the block 2 contract above.
   and server-labelled date. One visible code distinguishes same-register,
   same-date shifts. Render Python's exact difference and status, including
   unknown values, open/missing records, and balanced amounts with record leads.
-- Keep every lead's original title/message/level. Drawer rule codes stay on
-  Drawer details. Whole-day rule codes remain available in native disclosures;
-  date groups link once to existing drawers, with no bank-only drawer links.
-- Filter leads first, then group matches. Preserve the unfiltered drawer order
-  and highest overall level in filtered groups. Use Matching drawers followed
+- Keep every lead's original title, message and level. Expanded Results
+  groups show the rule code for each drawer or whole-day lead. Drawer
+  details also retains the codes. Date groups link once to existing
+  drawers, with no bank-only drawer links. Show each distinct matching
+  rule title once in the collapsed date summary.
+- Filter leads first, then group matches. Preserve the unfiltered drawer
+  order. Both drawers and dates keep their highest overall level and show
+  the matching count out of the full count when a filter hides leads. Use Matching drawers followed
   by matching Whole-day leads, without section counts. Full-run summary and
   downloaded reports stay unchanged. Status text describes filters in words.
 - Preserve history replacement for filter changes, Back, breadcrumbs, heading

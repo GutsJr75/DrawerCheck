@@ -2158,3 +2158,23 @@ WebKit, the direct local-file check and hosted verification remain pending.
 The local demo matched its response across 48 date and level combinations.
 Start, Analytics and Results fit at nine widths from 320 to 1,280 px with
 100%, 125%, 150% and 200% text. CSS and JavaScript total 87,277 bytes.
+
+## 2026-12-22: Analytics UI, Block 4
+
+- Extended browser coverage through Start, Analytics, Results and an
+  upload with two whole-day rules. Dates now list each matching rule
+  title once and keep their highest priority when filtered.
+- Learned that omitting one register makes the expected deposit unknown.
+  A remaining unmatched bank entry can produce an R08 Note alongside
+  the R09 missing-register lead on the same date.
+- Interview question: How do you verify that a filter changes only the
+  visible leads while preserving the overall priority?
+
+Local verification passed 856 tests with 16 opt-in cases skipped, both
+Ruff checks and all eight Chrome cases, including the offline download.
+The extended Results test also passed after adding the Analytics path.
+Chrome 159 showed no horizontal page overflow at 320 or 1,280 px with
+normal or 200% text on Start, Analytics, Results and Drawer. Axe 4.14.1
+reported no violations for the selected WCAG A and AA rules on those four
+views in narrow dark and wide light mode after theme transitions settled.
+This covers automated checks only. CSS and JavaScript total 87,467 bytes.
