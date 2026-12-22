@@ -2,6 +2,12 @@
 
 ## Where things stand
 
+- **Analytics report, Block 1 complete locally (2026-12-22).** Start links
+  to `GET /analytics`, a separate server-rendered page. It reads only the
+  packaged example figures, chart and SQL. It needs no scripts, uploads,
+  database or visitor session. The wordmark and Start link return to the
+  demo. [Screenshots](screenshots/2026-12-22-analytics-block1/)
+
 - **Workflow roadmap, planning authorized 2026-11-04:**
   [M11_PLAN.md](M11_PLAN.md) adds a separately gated fictional closing
   walkthrough, README cleanup, then planned **Close a drawer** and **Review a

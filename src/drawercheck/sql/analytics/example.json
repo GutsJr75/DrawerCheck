@@ -1,0 +1,61 @@
+{
+  "tuesday_shortage": "$148.25",
+  "tuesday_rate": "$13.07",
+  "deposit": {
+    "registers": {
+      "R1": "$4,998.37",
+      "R2": "$5,107.53"
+    },
+    "balanced": 2,
+    "expected": "$10,105.90",
+    "recorded": "$10,005.90",
+    "difference": "-$100.00"
+  },
+  "weekdays": [
+    {
+      "group": "R1 Tuesday",
+      "variant": "Control",
+      "imported": 12,
+      "known": 12,
+      "short": 0
+    },
+    {
+      "group": "R1 Tuesday",
+      "variant": "Comparison",
+      "imported": 12,
+      "known": 12,
+      "short": 6
+    },
+    {
+      "group": "R2 Saturday",
+      "variant": "Control",
+      "imported": 12,
+      "known": 12,
+      "short": 0
+    },
+    {
+      "group": "R2 Saturday",
+      "variant": "Comparison",
+      "imported": 12,
+      "known": 9,
+      "short": 0
+    }
+  ],
+  "comparison_alerts": 0,
+  "windows": [
+    {
+      "business_date": "2026-09-14",
+      "shift_code": "2026-09-14-R1",
+      "cashier_id": "cashier_03",
+      "shifts_in_window": 10,
+      "shortages_in_window": 3
+    },
+    {
+      "business_date": "2026-09-18",
+      "shift_code": "2026-09-18-R1",
+      "cashier_id": "cashier_03",
+      "shifts_in_window": 10,
+      "shortages_in_window": 4
+    }
+  ]
+}

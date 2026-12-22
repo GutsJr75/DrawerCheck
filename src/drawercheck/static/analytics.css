@@ -1,0 +1,198 @@
+/* The report uses the same paper, type and spacing as the drawer tape. */
+.analysis {
+  container-type: inline-size;
+  max-width: calc(1100px + 2 * var(--gutter));
+  overflow-wrap: anywhere;
+  padding-top: var(--space-5);
+}
+
+.report-nav,
+.report-nav nav:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  font-size: 0.9375rem;
+}
+
+.report-nav {
+  justify-content: space-between;
+  padding-bottom: var(--space-4);
+}
+
+.report-nav a {
+  display: inline-block;
+  min-height: 1.5rem;
+}
+
+.report-nav .breadcrumbs,
+.finding p:last-child,
+.finding figure {
+  margin: 0;
+}
+
+.analysis section {
+  border-block-start: 1px solid var(--control);
+  padding-block: var(--space-topic);
+}
+
+.finding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5) var(--space-7);
+  margin-bottom: var(--space-5);
+}
+
+@container (min-width: 54rem) {
+  .finding {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  #weekdays .finding {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  }
+}
+
+.finding > * {
+  min-width: 0;
+}
+
+.period {
+  margin-bottom: var(--space-2);
+  font-size: 0.9375rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.finding h1 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.finding h2 {
+  font-size: 1.875rem;
+}
+
+.analysis .tape-paper {
+  container-type: inline-size;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  margin-bottom: var(--space-2);
+}
+
+.analysis .tape caption {
+  font-size: 1.25rem;
+}
+
+.analysis .tape th,
+.analysis .tape td {
+  padding-block: var(--space-2);
+}
+
+.analysis .tape tr:last-child {
+  color: var(--review);
+  font-size: 1.1875rem;
+}
+
+/* Stack receipt labels above amounts before large type squeezes them. */
+@container (max-width: 14rem) {
+  .analysis .tape tr {
+    display: grid;
+  }
+
+  .analysis .tape td {
+    border: 0;
+    padding: 0 0 var(--space-2);
+  }
+}
+
+@media (max-width: 23em) {
+  .analysis .tape-paper {
+    padding-inline: 12px;
+  }
+
+  .analysis .tape td {
+    padding-left: 0;
+  }
+}
+
+.analysis figure img {
+  display: block;
+}
+
+.analysis figure img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+}
+
+.analysis figcaption,
+.analysis .table-scroll + .hint {
+  margin-top: var(--space-2);
+}
+
+.analysis .table-scroll {
+  margin-top: 0;
+}
+
+.analysis figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.analysis figcaption a {
+  min-height: 1.5rem;
+}
+
+.next-check {
+  display: block;
+}
+
+.analysis .data-table tbody span {
+  margin-left: var(--space-3);
+  color: var(--muted);
+}
+
+@container (max-width: 36rem) {
+  .analysis .data-table th,
+  .analysis .data-table td {
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
+
+  .analysis .data-table tbody span {
+    display: block;
+    margin-left: 0;
+  }
+
+  .analysis .data-table caption {
+    padding-inline: var(--space-2);
+  }
+}
+
+.analysis .number {
+  font-variant-numeric: tabular-nums;
+}
+
+.analysis .help {
+  margin-top: var(--space-2);
+}
+
+.analysis pre {
+  padding: var(--space-4);
+  border-left: 3px solid var(--control);
+  background: var(--surface);
+  white-space: pre-wrap;
+  font-size: 0.9375rem;
+}
+
+.analysis code {
+  font-family: var(--font-mono);
+}
+
+.analysis .engineering {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+}

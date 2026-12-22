@@ -2103,3 +2103,19 @@ Verification: SQL and the saved R04 leads agreed in three fresh databases.
 Both weekday variants returned zero repeat alerts. The September demo
 returned two. The full suite passed 851 tests and skipped 14 opt-in browser
 tests. Both Ruff checks and `git diff --check` passed.
+
+## 2026-12-22: Analytics UI, Block 1
+
+- Built a read-only report with a deposit slip, weekday comparison and
+  rolling shortage examples. Readers can expand the underlying SQL.
+- Learned that showing counts and shortages with separate denominators
+  keeps the missing Saturday counts visible even on a 320 px screen.
+- Interview question: How can a static example stay accurate when the
+  underlying SQL or reconciliation policy changes?
+
+Verification covered 855 passing tests, 14 skipped opt-in browser cases,
+both Ruff checks and a clean wheel install. All three command sequences
+from the page reproduced the examples. Local Chromium checks covered
+keyboard navigation, JavaScript disabled and 320 to 1,280 px widths at
+normal and 200% text sizes. At enlarged text, narrow tables scroll within
+their own regions. WebKit and live verification remain pending.

@@ -1,0 +1,17 @@
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="notice">
+      <div class="wrap">
+        <p>Example data only. Do not upload real store records.</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <a class="wordmark" href="{{ '#/' if request.endpoint == 'page' else url_for('page') }}">
+        <picture class="brand-mark">
+          <source media="(prefers-color-scheme: dark)" srcset="{{ url_for('static', filename='logo-dark.svg') }}">
+          <img src="{{ url_for('static', filename='logo.svg') }}" width="60" height="40" alt="">
+        </picture>
+        DrawerCheck
+      </a>
+    </div>
+  </header>

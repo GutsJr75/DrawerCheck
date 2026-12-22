@@ -40,23 +40,7 @@
     </ol>
   </nav>
   {%- endmacro %}
-  <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
-    <div class="notice">
-      <div class="wrap">
-        <p>Example data only. Do not upload real store records.</p>
-      </div>
-    </div>
-    <div class="wrap">
-      <a class="wordmark" href="#/">
-        <picture class="brand-mark">
-          <source media="(prefers-color-scheme: dark)" srcset="{{ url_for('static', filename='logo-dark.svg') }}">
-          <img src="{{ url_for('static', filename='logo.svg') }}" width="60" height="40" alt="">
-        </picture>
-        DrawerCheck
-      </a>
-    </div>
-  </header>
+  {% include "_header.html" %}
   <main id="main" class="wrap" tabindex="-1">
     <noscript>
       <p class="inline-error">This demo needs JavaScript to run checks. Turn it on and reload the page.</p>
@@ -75,6 +59,7 @@
             <button type="button" class="button button-secondary" id="start-cancel" hidden>Cancel</button>
           </div>
           <p class="hint">A made-up month from Demo Store #001: 60 drawers on two registers, with a few records set up to need review.</p>
+          <p><a href="{{ url_for('analytics') }}">Explore analytics</a></p>
           <p class="waiting-slow" id="start-slow" hidden>The demo server may be waking up. This usually takes about a minute.</p>
           <div class="request-error" id="start-error" role="alert" data-retry="Try again"></div>
         </div>
@@ -670,15 +655,7 @@
       </div>
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>A personal learning project. Fictional records only. Not for real cash control. Files are checked, then deleted. Nothing is saved.</p>
-      <ul class="footer-links">
-        <li><a href="https://github.com/GutsJr75/DrawerCheck">Source code<span class="visually-hidden"> on GitHub</span></a></li>
-        <li><a href="https://github.com/GutsJr75/DrawerCheck/blob/main/examples/sample_report.html">Example report<span class="visually-hidden"> on GitHub</span></a></li>
-      </ul>
-    </div>
-  </footer>
+  {% include "_footer.html" %}
   <div hidden>
     {% for key, text in messages.items() %}
     <p data-message="{{ key }}">{{ text }}</p>

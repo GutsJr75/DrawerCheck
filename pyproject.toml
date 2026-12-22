@@ -25,10 +25,12 @@ where = ["src"]
 [tool.setuptools.package-data]
 drawercheck = [
     "sql/analytics/*.sql",
+    "sql/analytics/example.json",
     "templates/*.html",
     "static/*.css",
     "static/*.js",
     "static/*.svg",
+    "static/*.png",
     "static/fonts/*.woff2",
     "static/fonts/LICENSE-*.txt",
 ]

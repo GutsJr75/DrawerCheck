@@ -431,10 +431,17 @@ messages, with checks and fixes.
 
 ## Web request layer (for developers)
 
-The public site has four views: Start with the example
-button, Prepare files for uploads, Results with filters and report downloads,
-and Drawer details. Back, Forward, and copied links work, and results are kept
-only while the page is open. M10 checks cover keyboard access, narrow layouts,
+Select **Explore analytics** on Start to open `/analytics`. This read-only
+report explains a $100 deposit difference, weekday patterns and repeat
+shortages using fixed fictional data. Each section includes the SQL and
+commands to reproduce its results. From an installed checkout, run
+`python scripts/analytics_snapshot.py` to print fresh results for comparison
+with the [packaged figures](src/drawercheck/sql/analytics/example.json).
+
+The interactive demo supports example runs, uploads, drawer details,
+filtered results, downloads and a separate single-drawer closing workflow.
+Results are kept only while the page is open.
+M10 checks cover keyboard access, narrow layouts,
 200% text, and automated accessibility in Chrome and WebKit. The 320 x 200
 reflow test is distinct from actual browser zoom, which remains unverified.
 See the [current checklist](docs/M10_CHECKLIST.md) for evidence and limits.

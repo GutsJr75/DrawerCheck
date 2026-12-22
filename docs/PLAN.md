@@ -2,6 +2,10 @@
 
 ## Where things stand
 
+- **Analytics UI Block 1 complete locally (2026-12-22).** Start links to the
+  new report. [Desktop and phone screenshots](screenshots/2026-12-22-analytics-block1/)
+  show the fictional examples. [Remaining UI work](#analytics-and-usability)
+
 - **Python 3.14 test repair published and verified in CI:**
   deep JSON still must return HTTP 400, allowing the two existing plain
   rejection messages, and a controlled recursion-error test checks its exact
@@ -353,6 +357,19 @@ checks the generated evidence and stays outside the analysis query.
 Present the results as recovery of a designed pattern in fictional data.
 Consider a CSV adapter or a larger workload if a later analysis calls for
 one.
+
+### Analytics and usability
+
+1. **Complete locally.** Serve a read-only report at `/analytics`. Package
+   the fictional results offline and compare them with fresh queries in
+   tests. This keeps database work out of the request and avoids storing
+   visitor data. Show SQL and reproduction steps on demand.
+2. **Next.** Simplify Start and navigation, distinguish the two main paths
+   from uploads and manual entry, and align actions on small screens.
+3. Separate variance counts from review leads in Results. Improve scanning,
+   section navigation and the Level filter.
+4. Check the combined flow in Chrome and WebKit, including narrow screens,
+   enlarged text and the hosted site after deployment.
 
 ## Working agreement
 

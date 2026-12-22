@@ -2,12 +2,14 @@
 
 import importlib
 import importlib.util
+import json
 import re
 import shlex
 import subprocess
 import sys
 import tomllib
 from fnmatch import fnmatch
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -154,8 +156,10 @@ def test_page_shell_has_landmarks_notice_and_footer(client) -> None:
     ) in text
 
 
-def test_page_has_no_inline_code_or_remote_assets(client) -> None:
-    page, _ = _page(client)
+@pytest.mark.parametrize("path", ["/", "/analytics"])
+def test_page_has_no_inline_code_or_remote_assets(client, path: str) -> None:
+    page = _Page()
+    page.feed(client.get(path).get_data(as_text=True))
     tags = [tag for tag, _ in page.tags]
     assert "style" not in tags
     for tag, attrs in page.tags:
@@ -166,8 +170,66 @@ def test_page_has_no_inline_code_or_remote_assets(client) -> None:
         if tag == "link":
             assert attrs["href"].startswith("/static/")
         if tag == "a" and not attrs["href"].startswith(("#", "/examples/")):
+            if attrs["href"] in ("/", "/analytics", "/static/weekday-outcomes.png"):
+                continue
             # Outbound links are ordinary navigation, never loaded resources.
             assert attrs["href"].startswith(REPOSITORY)
+
+
+def test_analytics_snapshot_matches_fresh_queries() -> None:
+    """Detect changes in the demo, experiment, or policy that affect the examples."""
+    directory = PACKAGE / "sql" / "analytics"
+    snapshot = json.loads((directory / "example.json").read_text(encoding="utf-8"))
+    generated = subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts" / "analytics_snapshot.py")], text=True
+    )
+    assert json.loads(generated) == snapshot
+    assert snapshot["deposit"]["balanced"] == 2
+    assert snapshot["comparison_alerts"] == 0
+
+
+def test_analytics_is_read_only_and_uses_packaged_sql(client, monkeypatch) -> None:
+    """Visitors can read the three findings without scripts or a fresh import."""
+
+    def unexpected_run(*args, **kwargs):
+        pytest.fail("The example page must use the offline snapshot")
+
+    monkeypatch.setattr(web, "import_directory", unexpected_run)
+    monkeypatch.setattr(web, "reconcile", unexpected_run)
+    assert 'href="/analytics"' in client.get("/").get_data(as_text=True)
+    response = client.get("/analytics")
+    assert response.status_code == 200
+    assert "Set-Cookie" not in response.headers
+    body = response.get_data(as_text=True)
+    assert "<script" not in body
+    assert "<form" not in body
+    assert client.post("/analytics").status_code == 405
+    for value in (
+        "$10,105.90",
+        "$10,005.90",
+        "-$100.00",
+        "$13.07",
+        "2026-09-14-R1",
+        "2026-09-18-R1",
+        "6 / 12",
+        "9 / 12",
+        "0 / 9",
+    ):
+        assert value in body
+    code = [
+        unescape(block)
+        for block in re.findall(r"<pre><code>(.*?)</code></pre>", body, re.S)
+    ]
+    queries = list((PACKAGE / "sql" / "analytics").glob("*.sql"))
+    assert len(queries) == 3
+    for query in queries:
+        assert query.read_text(encoding="utf-8") in code
+        assert (
+            f"{REPOSITORY}/blob/main/src/drawercheck/sql/analytics/{query.name}" in body
+        )
+    assert 'src="/static/weekday-outcomes.png"' in body
+    with client.get("/static/weekday-outcomes.png") as chart:
+        assert chart.status_code == 200 and chart.mimetype == "image/png"
 
 
 def test_start_tape_matches_the_demo_calculation(client) -> None:
@@ -467,7 +529,12 @@ def test_script_never_inserts_markup_or_runs_strings() -> None:
 
 @pytest.mark.parametrize(
     "method, path",
-    [("get", "/"), ("get", "/static/app.css"), ("post", "/api/demo")],
+    [
+        ("get", "/"),
+        ("get", "/analytics"),
+        ("get", "/static/app.css"),
+        ("post", "/api/demo"),
+    ],
 )
 def test_security_headers_on_every_response(client, method: str, path: str) -> None:
     # Closing the response also closes a served static file.

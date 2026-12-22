@@ -5,6 +5,7 @@ import sqlite3
 from collections import Counter
 from dataclasses import asdict, dataclass
 from datetime import date
+from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import IO
@@ -627,6 +628,23 @@ def create_app() -> Flask:
             slow_notice_ms=SLOW_NOTICE_MS,
             give_up_ms=GIVE_UP_MS,
         )
+
+    @app.get("/analytics")
+    def analytics() -> str:
+        """Show the packaged fictional report without running a reconciliation."""
+        directory = files("drawercheck").joinpath("sql", "analytics")
+        example = json.loads(
+            directory.joinpath("example.json").read_text(encoding="utf-8")
+        )
+        queries = {
+            name: directory.joinpath(name).read_text(encoding="utf-8")
+            for name in (
+                "balanced_drawers_deposit_review.sql",
+                "weekday_shortages.sql",
+                "rolling_shortages.sql",
+            )
+        }
+        return render_template("analytics.html", example=example, queries=queries)
 
     @app.get("/examples/<file_name>")
     def example_file(file_name: str) -> Response:

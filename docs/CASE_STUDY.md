@@ -12,7 +12,7 @@ physical drawers and bank records were reconciled with the comparison
 inputs. Both variants used seed 42 and the default $1.00 variance
 tolerance.
 
-![Four bars of 12 imported shifts each. R1 Tuesday comparison has six short shifts. R2 Saturday comparison has three unknown variances and zero short shifts among nine known. Both control groups have all 12 variances known and zero shortages.](weekday-outcomes.png)
+![Four bars of 12 imported shifts each. R1 Tuesday comparison has six short shifts. R2 Saturday comparison has three unknown variances and zero short shifts among nine known. Both control groups have all 12 variances known and zero shortages.](../src/drawercheck/static/weekday-outcomes.png)
 
 Each bar uses the `analyze-weekdays` counts. The segments are short shifts,
 known variances without a shortage, and unknown variances. The chart shows
