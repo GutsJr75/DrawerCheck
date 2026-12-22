@@ -2044,3 +2044,20 @@ Verification: both variants matched the planned statuses and deposit
 coverage across 16 seeds. A clean wheel installation generated and
 reconciled the pair. The full suite passed 846 tests and skipped 14 opt-in
 browser tests. Both Ruff checks and `git diff --check` passed.
+
+## 2026-12-22: Portfolio Step 3, Block 3
+
+- Added `analyze-weekdays` and a case study comparing both fictional
+  variants. The SQL groups shifts by register and business weekday, and
+  reports coverage and shortages using their respective denominators.
+- Learned that a zero shortage rate among known counts can coincide with
+  gaps in the closing records. Keeping the coverage denominator visible
+  makes that difference clear.
+- Interview question: Why must the shortage amount and sales denominator
+  use the same eligible shifts when reporting a rate per $1,000?
+
+Verification: the seed-42 comparison showed six short R1 Tuesdays out of
+12, with $13.07 short per $1,000 in eligible cash sales. Nine of 12 R2
+Saturday variances were known. A clean wheel install reproduced both
+14-row analyses. The full suite passed 850 tests with 14 opt-in browser
+tests skipped. Both Ruff checks and `git diff --check` passed.

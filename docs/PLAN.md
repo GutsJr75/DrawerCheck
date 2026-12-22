@@ -46,6 +46,10 @@
   and reconciled independently. The comparison has six short R1 Tuesdays
   and three R2 Saturdays with unknown variances.
   [Reproduce the inputs](../README.md#generate-the-fictional-weekday-experiment)
+- **Portfolio Step 3, Block 3 complete (2026-12-22):** `analyze-weekdays`
+  groups reconciled shifts by register and weekday. The seed-42 case
+  study records the Tuesday shortage and Saturday coverage results with
+  their denominators. [Case study](CASE_STUDY.md)
 - **M11 block 1 complete locally (authorized 2026-11-04):** the fictional
   closing walkthrough, field mapping, expected answers, task script, and
   observation sheet are in [M11_BLOCK1.md](M11_BLOCK1.md), with the
@@ -290,8 +294,10 @@ continues to use only the Python standard library at runtime.
      with `weekday-data`. The seven canonical CSVs in each variant import
      and reconcile under the default policy. Tests verify the planned
      differences and confirm the golden demo still matches the generator.
-   - **Block 3, pending:** run a weekday SQL analysis and write a short case
-     study with the findings, coverage, and limitations.
+   - **Block 3, complete:** `analyze-weekdays` runs the packaged SQL over
+     each reconciled variant. The case study reports coverage, shortage
+     rate, and amount short per $1,000 in eligible cash sales.
+     [Case study](CASE_STUDY.md)
 
 #### Weekday experiment
 

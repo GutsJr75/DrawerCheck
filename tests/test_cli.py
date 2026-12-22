@@ -49,6 +49,7 @@ def test_unknown_argument_returns_one(capsys: pytest.CaptureFixture[str]) -> Non
         "report",
         "analyze-deposits",
         "analyze-shortages",
+        "analyze-weekdays",
     ],
 )
 def test_command_help(command: str, capsys: pytest.CaptureFixture[str]) -> None:

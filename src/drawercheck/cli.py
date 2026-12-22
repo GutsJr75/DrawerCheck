@@ -9,7 +9,11 @@ from pathlib import Path
 from typing import NoReturn, TextIO
 
 from drawercheck import db, demo, errors, importer
-from drawercheck.analytics import deposit_review_rows, shortage_review_rows
+from drawercheck.analytics import (
+    deposit_review_rows,
+    shortage_review_rows,
+    weekday_summary_rows,
+)
 from drawercheck.config import load_config
 from drawercheck.models import ShiftExplanation
 from drawercheck.money import format_cents
@@ -92,6 +96,12 @@ def _build_parser() -> _ArgumentParser:
         help="Find rolling shortage patterns under the saved reconciliation policy.",
     )
     shortages.add_argument("--db", type=Path, default=Path("drawercheck.db"))
+
+    weekdays = commands.add_parser(
+        "analyze-weekdays",
+        help="Summarize drawer shortages and data coverage by register and weekday.",
+    )
+    weekdays.add_argument("--db", type=Path, default=Path("drawercheck.db"))
     return parser
 
 
@@ -245,6 +255,9 @@ def _run_command(arguments: argparse.Namespace) -> None:
     elif arguments.command == "analyze-shortages":
         report = load_report(arguments.db)
         print(json.dumps(shortage_review_rows(report.shifts, report.config), indent=2))
+    elif arguments.command == "analyze-weekdays":
+        report = load_report(arguments.db)
+        print(json.dumps(weekday_summary_rows(report.shifts), indent=2))
 
 
 def main(argv: Sequence[str] | None = None) -> int:

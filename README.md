@@ -45,6 +45,9 @@ SQLite progress handler interrupts the lookup if it reaches the test's
 1,000-instruction limit, so the test measures database work independently
 of machine speed. [Lookup test](tests/test_workload.py)
 
+See the [weekday case study](docs/CASE_STUDY.md) for a paired 12-week SQL
+analysis of shortages and missing counts.
+
 ## What a result looks like
 
 One drawer from the example, register R1 on September 3, 2026:
@@ -374,6 +377,29 @@ and 6 of 12 comparison shifts. R2 Saturdays have known variances on 12 of
 also leave those days' expected deposits unknown.
 [Experiment design](docs/PLAN.md#weekday-experiment)
 [Generation and reconciliation tests](tests/test_weekday_experiment.py)
+
+### Analyze weekday shortages and coverage
+
+Run the query once per reconciled database:
+
+```sh
+drawercheck analyze-weekdays --db data/private/weekday-experiment/control.db
+drawercheck analyze-weekdays --db data/private/weekday-experiment/comparison.db
+```
+
+The JSON output has one row per register and business weekday. Scheduled
+closings count the imported shifts. Shortage rate divides short closings
+by closings with a known variance. Coverage divides known-variance closings
+by scheduled closings. Both rates are rounded to basis points, where 100
+basis points equal 1%.
+
+The amount short per $1,000 in cash sales uses only shifts with known
+variance and positive cash sales. Monetary fields are exact strings of
+cents, with the per-$1,000 amount rounded to the nearest cent. A rate
+without an eligible denominator is `null`. The CLI stages reconciliation
+results in memory and registers the exact sum used by the packaged query.
+[Case study](docs/CASE_STUDY.md)
+[SQL query](src/drawercheck/sql/analytics/weekday_shortages.sql)
 
 ## Preparing your own CSV files
 
