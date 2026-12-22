@@ -106,8 +106,16 @@ async function checkMixedDay(page) {
     await drawer.locator("summary").click();
     for (const size of ["100%", "200%"]) {
       await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
-      const fits = await page.locator("#view-results").evaluate(el => el.scrollWidth <= el.clientWidth);
-      assert.ok(fits, "Results fits 320 px at " + size);
+      const overflow = await page.locator("#view-results").evaluate(root => {
+        if (root.scrollWidth <= root.clientWidth) return "";
+        const edge = root.getBoundingClientRect().right;
+        const outside = [...root.querySelectorAll("*")]
+          .filter(el => el.getBoundingClientRect().right > edge || el.scrollWidth > el.clientWidth + 1)
+          .filter(el => el.clientWidth && !el.closest(".visually-hidden"))
+          .map(el => (el.id || el.className || el.tagName) + ":" + el.scrollWidth + "/" + el.clientWidth);
+        return [...new Set(outside)].slice(0, 20).join(", ") || root.scrollWidth + "/" + root.clientWidth;
+      });
+      assert.ok(!overflow, engine + " Results at 320 px and " + size + " overflow: " + overflow);
     }
     await checkMixedDay(await browser.newPage());
   } finally {
