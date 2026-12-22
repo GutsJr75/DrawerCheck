@@ -1980,3 +1980,19 @@ Verification: reproduced the September 21 amounts in a fresh database
 using `analyze-deposits`. All four duplicate-lookup cases passed. The full
 suite passed 831 tests with 14 opt-in browser tests skipped. Both Ruff
 checks passed.
+
+## 2026-12-22: Portfolio Step 2, Block 2
+
+- Added `analyze-shortages`. It runs a packaged SQLite query over one row
+  per shift and counts qualifying shortages by cashier under the saved
+  policy.
+- Learned that a row window must include open and incomplete shifts to
+  expire earlier shortages at the same point as R04. Passing only the
+  shortage indicator to SQLite keeps the money comparison exact.
+- Interview question: Why would filtering missing variances before the
+  window change which shifts receive a review lead?
+
+Verification: 24 focused tests and 835 full-suite tests passed. The full
+suite skipped 14 opt-in browser tests. Both Ruff checks passed. A clean
+wheel install returned three qualifying shortages on September 14 and
+four on September 18, each in a ten-shift window.

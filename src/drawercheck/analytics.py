@@ -1,10 +1,13 @@
-"""Run the deposit review query over a temporary report snapshot."""
+"""Run review queries over temporary snapshots of reconciled results."""
 
 from contextlib import closing
 from importlib.resources import files
 
 from drawercheck import db, errors
+from drawercheck.config import Config
+from drawercheck.models import ShiftResult
 from drawercheck.reports import ReportData
+from drawercheck.rules import meets_shortage_threshold
 
 _SCHEMA = (
     """CREATE TABLE shift_outcomes (
@@ -81,3 +84,52 @@ def deposit_review_rows(report: ReportData) -> list[dict[str, str | int | None]]
             lead_rows.values(),
         )
         return [dict(row) for row in con.execute(query)]
+
+
+def shortage_review_rows(
+    shifts: tuple[ShiftResult, ...], config: Config
+) -> list[dict[str, str | int]]:
+    """Find the shifts whose cashier history meets the saved R04 policy."""
+    query = (
+        files("drawercheck")
+        .joinpath("sql", "analytics", "rolling_shortages.sql")
+        .read_text(encoding="utf-8")
+    )
+    with closing(db.connect(":memory:")) as con, con:
+        con.execute(
+            """CREATE TABLE shift_shortage_inputs (
+                shift_code TEXT PRIMARY KEY,
+                cashier_id TEXT NOT NULL,
+                business_date TEXT NOT NULL,
+                opened_at TEXT NOT NULL,
+                is_qualifying_shortage INTEGER NOT NULL CHECK (is_qualifying_shortage IN (0, 1))
+            ) STRICT"""
+        )
+        # Variances can exceed SQLite's integer range. Stage the exact comparison.
+        con.executemany(
+            "INSERT INTO shift_shortage_inputs VALUES (?, ?, ?, ?, ?)",
+            (
+                (
+                    result.shift.shift_code,
+                    result.shift.cashier_id,
+                    result.shift.business_date,
+                    result.shift.opened_at,
+                    int(
+                        meets_shortage_threshold(
+                            result.variance_cents, config.warn_cents
+                        )
+                    ),
+                )
+                for result in shifts
+            ),
+        )
+        return [
+            dict(row)
+            for row in con.execute(
+                query,
+                {
+                    "preceding_shifts": config.window - 1,
+                    "min_shortages": config.min_shifts,
+                },
+            )
+        ]

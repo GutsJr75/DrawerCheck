@@ -188,6 +188,11 @@ def integrity_flags(
     )
 
 
+def meets_shortage_threshold(variance_cents: int | None, warn_cents: int) -> bool:
+    """Check whether a known variance qualifies as a shortage for R04."""
+    return variance_cents is not None and variance_cents <= -warn_cents
+
+
 def repeat_short_flags(
     result: ShiftResult, config: Config, history: tuple[ShiftResult, ...] = ()
 ) -> tuple[Flag, ...]:
@@ -210,7 +215,7 @@ def repeat_short_flags(
     shortages = tuple(
         item
         for item in window
-        if item.variance_cents is not None and item.variance_cents <= -config.warn_cents
+        if meets_shortage_threshold(item.variance_cents, config.warn_cents)
     )
     if len(shortages) < config.min_shifts:
         return ()

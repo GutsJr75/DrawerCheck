@@ -321,6 +321,33 @@ key indexes to look up the expected amount and review lead for each date.
 [SQL query](src/drawercheck/sql/analytics/balanced_drawers_deposit_review.sql)
 [Tests](tests/test_analytics.py)
 
+### Analyze rolling shortage patterns with SQL
+
+After reconciling the full fictional demo as shown above, run:
+
+```sh
+drawercheck analyze-shortages --db portfolio-demo.db
+```
+
+The command returns JSON for shifts whose rolling history meets the saved
+R04 policy. With the default policy, the demo shows three qualifying
+shortages in the window ending September 14 and four in the window ending
+September 18. Both windows contain ten shifts.
+
+| Shift | Shifts in window | Qualifying shortages |
+| --- | ---: | ---: |
+| `2026-09-14-R1` | 10 | 3 |
+| `2026-09-18-R1` | 10 | 4 |
+
+The query uses a SQLite `ROWS` window per cashier, ordered by business date,
+opening time, and shift code. Every shift occupies one position, including
+the current shift and any open or incomplete shifts. A known shortage at
+or above the saved warning threshold adds to the tally. A qualifying window
+is a lead to review the records. Python supplies the exact integer-cent
+comparison and SQL counts the qualifying shifts.
+[SQL query](src/drawercheck/sql/analytics/rolling_shortages.sql)
+[Tests](tests/test_analytics.py)
+
 ## Preparing your own CSV files
 
 DrawerCheck needs seven files with the exact column names in the

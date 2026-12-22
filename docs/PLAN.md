@@ -32,6 +32,11 @@
   report. The demo gives two deposit leads on days with balanced drawers
   and preserves the unknown expected deposit on September 25.
   [Run the analysis](../README.md#analyze-deposit-review-leads-with-sql)
+- **Portfolio Step 2, Block 2 complete (2026-12-22):** `analyze-shortages`
+  uses a packaged SQLite window query and the saved R04 policy. Tests
+  compare it with Python results and cover missing cash, tied timestamps,
+  and shortages leaving the window.
+  [Run the analysis](../README.md#analyze-rolling-shortage-patterns-with-sql)
 - **Portfolio Step 3, Block 1 complete (2026-12-22):** audited the default
   demo and specified a paired 12-week fictional dataset for the weekday
   coverage analysis. Dataset generation is the next Step 3 block.
@@ -267,8 +272,10 @@ continues to use only the Python standard library at runtime.
      dates, and unreconciled input. If saved evidence has multiple qualifying
      leads for one date, the command names the date and asks for a fresh
      reconciliation.
-   - **Later block:** add the rolling shortage query with deterministic
-     ordering and the existing history-window semantics.
+   - **Block 2, complete:** added `analyze-shortages` with a deterministic
+     `ROWS` window per cashier. It reproduces the saved R04 leads under
+     the default and custom policies. Python compares exact cents before SQL
+     counts shortages, so large variances need no SQLite numeric conversion.
 3. **Test a weekday pattern on a separate fictional dataset.**
    - **Block 1, complete:** audit the golden fixture and specify the
      [weekday experiment](#weekday-experiment). The demo remains the reference

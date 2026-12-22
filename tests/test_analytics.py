@@ -2,16 +2,18 @@
 
 import json
 from contextlib import closing
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from drawercheck import db
-from drawercheck.analytics import deposit_review_rows
+from drawercheck.analytics import deposit_review_rows, shortage_review_rows
 from drawercheck.cli import main
 from drawercheck.config import Config
+from drawercheck.models import Shift
 from drawercheck.money import MAX_CENTS
-from drawercheck.reconcile import reconcile
+from drawercheck.reconcile import calculate_shift, calculate_shifts, reconcile
 from drawercheck.reports import load_report
 
 
@@ -194,3 +196,101 @@ def test_deposit_analysis_preserves_cents_above_sqlite_integer_range(
     assert rows["2026-09-21"]["balanced_drawer_count"] == 2
     assert rows["2026-09-21"]["expected_deposit_cents"] == str(expected)
     assert rows["2026-09-21"]["difference_cents"] == str(1000590 - expected)
+
+
+@pytest.mark.parametrize(
+    ("config", "expected"),
+    [
+        (Config(), [("2026-09-14-R1", 10, 3), ("2026-09-18-R1", 10, 4)]),
+        (
+            Config(window=1, min_shifts=1, warn_cents=900),
+            [("2026-09-03-R1", 1, 1), ("2026-09-08-R2", 1, 1), ("2026-09-18-R1", 1, 1)],
+        ),
+    ],
+)
+def test_analyze_shortages_matches_saved_r04(
+    demo_database: Path,
+    capsys: pytest.CaptureFixture,
+    config: Config,
+    expected: list[tuple[str, int, int]],
+) -> None:
+    """The CLI uses the database's saved policy and reproduces the saved R04 leads."""
+    reconcile(demo_database, config)
+    report = load_report(demo_database)
+    before = demo_database.read_bytes()
+
+    assert main(["analyze-shortages", "--db", str(demo_database)]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert demo_database.read_bytes() == before
+    assert [
+        (row["shift_code"], row["shifts_in_window"], row["shortages_in_window"])
+        for row in rows
+    ] == expected
+    assert rows == [
+        {
+            "business_date": result.shift.business_date,
+            "shift_code": result.shift.shift_code,
+            "cashier_id": flag.evidence["cashier_id"],
+            "shifts_in_window": len(flag.evidence["window_shift_codes"]),
+            "shortages_in_window": len(flag.evidence["shortages"]),
+        }
+        for result in report.shifts
+        for flag in result.flags
+        if flag.rule_code == "R04_REPEAT_SHORT"
+    ]
+
+
+def test_shortage_window_keeps_open_and_unknown_shifts(worked_shift: Shift) -> None:
+    """Tied timestamps, other cashiers, and expiring shortages respect R04 order."""
+    config = Config(window=3, min_shifts=2, warn_cents=600)
+    shifts = tuple(
+        replace(
+            worked_shift,
+            id=index,
+            shift_code=code,
+            register_id=f"R{index}",
+            cashier_id=cashier,
+            business_date=day,
+            opened_at=f"{day}T{hour}:00:00",
+            closed_at=f"{day}T20:00:00" if code != "F" else None,
+            counts=() if variance is None else ((1, 51875 + variance),),
+        )
+        for index, (day, hour, code, cashier, variance) in enumerate(
+            [
+                ("2026-09-01", "08", "Z", "cashier_01", -600),
+                ("2026-09-02", "08", "B", "cashier_01", -600),
+                ("2026-09-02", "08", "C", "cashier_01", 0),
+                ("2026-09-02", "08", "J", "cashier_02", -600),
+                ("2026-09-02", "09", "A", "cashier_01", None),
+                ("2026-09-02", "10", "D", "cashier_01", -600),
+                ("2026-09-02", "11", "E", "cashier_01", -600),
+                ("2026-09-02", "12", "F", "cashier_01", 0),
+                ("2026-09-02", "13", "G", "cashier_01", -599),
+            ],
+            start=1,
+        )
+    )
+    results = calculate_shifts(tuple(reversed(shifts)), config)
+    rows = shortage_review_rows(results, config)
+    assert [
+        (row["shift_code"], row["shifts_in_window"], row["shortages_in_window"])
+        for row in rows
+    ] == [("B", 2, 2), ("C", 3, 2), ("E", 3, 2), ("F", 3, 2)]
+    assert {row["shift_code"] for row in rows} == {
+        result.shift.shift_code
+        for result in results
+        if any(flag.rule_code == "R04_REPEAT_SHORT" for flag in result.flags)
+    }
+
+
+def test_shortage_window_accepts_variance_outside_sqlite_range(
+    worked_shift: Shift,
+) -> None:
+    """Extreme variances are compared exactly and never bound as SQLite integers."""
+    config = Config(
+        window=MAX_CENTS, min_shifts=1, warn_cents=MAX_CENTS, review_cents=MAX_CENTS
+    )
+    shift = replace(worked_shift, opening_float_cents=MAX_CENTS, counts=((1, 0),))
+    result = calculate_shift(shift, config)
+    assert result.variance_cents < -(2**63)
+    assert shortage_review_rows((result,), config)[0]["shortages_in_window"] == 1
