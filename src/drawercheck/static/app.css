@@ -1071,6 +1071,15 @@ main {
     padding: var(--space-3);
   }
 
+  #status-counts {
+    table-layout: fixed;
+  }
+
+  #status-counts td {
+    width: 6ch;
+    padding-left: var(--space-1);
+  }
+
   #view-results .actions .button,
   #filter-date {
     width: 100%;
