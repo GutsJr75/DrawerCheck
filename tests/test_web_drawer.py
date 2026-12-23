@@ -74,7 +74,7 @@ def test_case_b_returns_the_shared_drawer_shape(client) -> None:
         "R05_MISSING_VERIFIER_OR_NOTE",
     ]
     assert drawer["flags"][0]["limit_text"] == (
-        "Balanced up to $1.00; Check at $5.00; Needs review at $13.16."
+        "Thresholds: balanced up to $1.00; Check at $5.00; Needs review at $13.16."
     )
     assert not {key for key in drawer if "deposit" in key or "daily" in key}
     assert data["safe_drops"]["total_amount"] == "$800.00"
@@ -158,7 +158,7 @@ def test_field_problems_are_listed_together(client) -> None:
         {"field": "opened_at", "message": errors.DRAWER_TIMES_UNAVAILABLE},
         {
             "field": "counts.1.00",
-            "message": "Enter how many $1 bills were counted, as a whole number. Write 0 if none.",
+            "message": "Enter the $1 bills count as a whole number (0 if none).",
         },
         {"field": "safe_drops", "message": errors.DRAWER_DROPS_UNAVAILABLE},
     ]

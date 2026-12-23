@@ -61,15 +61,15 @@ DIFFERENCE_RULES = (
 _MONEY_PATTERN = re.compile(r"[0-9]+\.[0-9]{2}")
 _DATE_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
-RAN_NO_LEAD = "Ran on the known difference. No lead."
-RAN_LEAD = "Ran on the known difference. A lead was found."
+RAN_NO_LEAD = "Checked against the known difference. No lead found."
+RAN_LEAD = "Checked against the known difference. Lead found."
 NOT_RUN_DIFFERENCE = (
-    "Not run: the difference is unknown, because expected cash is unknown."
+    "Not run: expected cash is unknown, so the difference cannot be calculated."
 )
 SIGN_OFF_NOT_CONFIRMED = " A clear result does not confirm who signed."
-OWN_RECORDS_ONLY = "Ran on this drawer's own records only."
+OWN_RECORDS_ONLY = "Checked using this drawer's records only."
 NOT_RUN_HISTORY = "Not run: no earlier shifts are available for this cashier."
-NOT_RUN_DEPOSIT = "Not run: one drawer is not a whole day with bank records."
+NOT_RUN_DEPOSIT = "Not run: a single drawer cannot represent a full day's bank deposit."
 CHECKED_REPORT = "Whether the register report figures are present."
 CHECKED_TIMES = "Whether the closing time is after the opening time."
 CHECKED_NEGATIVE = "Whether expected cash is negative."

@@ -166,7 +166,7 @@ def test_a_blank_count_line_is_an_error_not_zero() -> None:
     payload = drawer_payload("A")
     payload["counts"]["20.00"] = ""
     assert _problems(payload) == {
-        "counts.20.00": "Enter how many $20 bills were counted, as a whole number. Write 0 if none."
+        "counts.20.00": "Enter the $20 bills count as a whole number (0 if none)."
     }
 
 
@@ -200,7 +200,7 @@ def test_money_must_be_plain_dollars_and_cents(value: str) -> None:
     """Strict two-decimal amounts, the same rule as the CSV importer."""
     problems = _problems(drawer_payload("A", opening_float=value))
     assert problems == {
-        "opening_float": errors.DRAWER_MONEY.format(label="the starting cash")
+        "opening_float": errors.DRAWER_MONEY.format(label="the opening float")
     }
 
 
@@ -209,7 +209,7 @@ def test_money_above_the_manual_limit_is_rejected(value: str) -> None:
     """Each amount is at most $999,999.99 in this path."""
     problems = _problems(drawer_payload("A", opening_float=value))
     assert problems["opening_float"] == (
-        "The starting cash must be $999,999.99 or less."
+        "The opening float must be $999,999.99 or less."
     )
 
 
@@ -363,11 +363,11 @@ def test_a_recount_line_problem_names_the_recount() -> None:
     """Recount messages say which count they belong to."""
     payload = drawer_payload("B", recount=_recount("B", **{"20.00": ""}))
     assert _problems(payload) == {
-        "recount.20.00": "Recount: enter how many $20 bills were counted, as a whole number. Write 0 if none."
+        "recount.20.00": "Recount: enter the $20 bills count as a whole number (0 if none)."
     }
     payload = drawer_payload("B", recount=_recount("B", **{"0.01": "100000"}))
     assert _problems(payload) == {
-        "recount.0.01": "Recount: the number of 1-cent coins must be 99,999 or less."
+        "recount.0.01": "Recount: the count for 1-cent coins must be 99,999 or less."
     }
 
 

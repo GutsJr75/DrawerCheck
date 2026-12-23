@@ -128,7 +128,7 @@ async function failuresOfferRetryWithoutLosingEntries(page) {
   await page.click("#check-drawer");
   await page.waitForSelector("#close-error p");
   assert.equal(await page.innerText("#close-error p"),
-    "The demo server could not be reached. Check your connection and try again.");
+    "Unable to reach the demo server. Check your connection and try again.");
   await page.unroute("**/api/drawer");
   await page.route("**/api/drawer", (route) => route.fulfill({
     status: 503, contentType: "application/json",

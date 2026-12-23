@@ -53,15 +53,15 @@ async function reviewShowsTheWholeCheck(page) {
   const twenty = await page.locator("#review-count tbody tr").nth(2).locator("th, td").allInnerTexts();
   assert.deepEqual(twenty, ["$20.00", "12", "$240.00"]);
   assert.equal(await page.innerText("#review-count-total"), "$665.65");
-  assert.deepEqual(await leadTitles(page), ["Cash difference to check", "Missing sign-off", "Possible single bill"]);
+  assert.deepEqual(await leadTitles(page), ["Cash difference", "Missing sign-off", "Single-bill match"]);
   assert.deepEqual(await coverage(page), [
-    ["Cash difference to check", "Ran, lead found"],
-    ["Possible single bill", "Ran, lead found"],
+    ["Cash difference", "Ran, lead found"],
+    ["Single-bill match", "Ran, lead found"],
     ["Possible swapped digits", "Ran, no lead"],
     ["Missing sign-off", "Ran, lead found"],
     ["Missing or inconsistent records", "Ran, no lead"],
     ["Repeated shortages", "Not run"],
-    ["Bank deposit to check", "Not run"],
+    ["Bank deposit review", "Not run"],
   ]);
   assert.match(await page.innerText("#coverage"), /no other drawers were entered/);
   console.log(`${engine}: Review shows Python's tape, count lines, leads, and which checks ran`);
@@ -74,7 +74,7 @@ async function signOffClearsOnlyTheSignOffLead(page) {
   await page.fill('[data-field="variance_note"]', "Recounted with manager. Still short 20.00.");
   await page.click("#check-again");
   await page.waitForSelector("#review-result:not([hidden])");
-  assert.deepEqual(await leadTitles(page), ["Cash difference to check", "Possible single bill"]);
+  assert.deepEqual(await leadTitles(page), ["Cash difference", "Single-bill match"]);
   assert.equal(await page.innerText('[data-review="difference"]'), "-$20.00");
   const signoff = page.locator("#coverage > li", { hasText: "Missing sign-off" });
   assert.equal(await signoff.locator(".status").innerText(), "Ran, no lead");
@@ -115,12 +115,12 @@ async function invalidVerifierIsMarked(page) {
 }
 
 async function newCheckClearsTheSignOff(page) {
-  await page.click("text=Change the entries");
+  await page.click("text=Edit entries");
   await page.waitForURL(/#\/close$/);
   assert.equal(await page.inputValue('[data-field="counts.0.25"]'), "72");
   await checkFromClose(page);
   assert.equal(await page.inputValue('[data-field="verifier_id"]'), "");
-  assert.deepEqual(await leadTitles(page), ["Cash difference to check", "Missing sign-off", "Possible single bill"]);
+  assert.deepEqual(await leadTitles(page), ["Cash difference", "Missing sign-off", "Single-bill match"]);
   console.log(`${engine}: going back keeps the entries; a new check clears the sign-off`);
 }
 
@@ -132,7 +132,7 @@ async function missingReportIsExplained(browser) {
   assert.equal(await page.innerText('[data-review="expected"]'), "unknown");
   assert.equal(await page.isVisible("#review-no-report"), true);
   const states = Object.fromEntries(await coverage(page));
-  assert.equal(states["Cash difference to check"], "Not run");
+  assert.equal(states["Cash difference"], "Not run");
   assert.equal(states["Missing sign-off"], "Not run");
   assert.equal(states["Missing or inconsistent records"], "Ran, lead found");
   assert.match(await page.innerText("#coverage"), /Whether expected cash is negative: expected cash is unknown\./);

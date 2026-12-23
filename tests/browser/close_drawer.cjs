@@ -53,7 +53,7 @@ async function hiddenFieldErrorsClear(browser) {
   const page = await fresh(browser);
   await fillDrawer(page, { paidOut: "32.5" });
   await submit(page);
-  assert.deepEqual(await problems(page), ["Enter paid out in dollars and cents, like 1316.40, without $ or commas."]);
+  assert.deepEqual(await problems(page), ["Enter paid-outs as a two-decimal dollar amount without $ or commas (for example, 1316.40)."]);
   await page.check("#report-no");
   assert.equal(await page.isHidden("#close-summary"), true);
   assert.equal(await invalid(page, '[data-field="register_report.paid_outs"]'), null);
@@ -67,7 +67,7 @@ async function choiceErrorsAreAssociated(browser) {
   const page = await fresh(browser);
   await page.click("#check-drawer");
   const words = await problems(page);
-  assert.deepEqual(words, ["Choose whether you have the register report.", "Choose whether there were safe drops."]);
+  assert.deepEqual(words, ["Select whether a register report is available.", "Select whether safe drops occurred during this shift."]);
   for (const [group, text] of [["#report-group", words[0]], ["#drops-group", words[1]]]) {
     assert.equal(await invalid(page, group), "true");
     assert.deepEqual(await describedBy(page, group), [text]);
@@ -80,7 +80,7 @@ async function choiceErrorsAreAssociated(browser) {
   await fillDrawer(page);
   await page.check("#times-missing");
   await submit(page);
-  const times = "This version cannot check a drawer without its opening and closing times. Find the shift slip or the register report.";
+  const times = "Opening and closing times are required to check a drawer in this version. Enter them from the shift slip or register report.";
   assert.deepEqual(await problems(page), [times]);
   assert.equal(await invalid(page, "#times-missing"), "true");
   assert.deepEqual(await describedBy(page, "#times-missing"), [times]);

@@ -429,7 +429,7 @@ These patterns make a site look generic or template-made, so do not use them:
 - Pill-shaped buttons and labels everywhere, or all-capital headings.
 - Shimmering placeholder blocks or spinners with no words.
 - Vague buttons such as "Get started" or "Learn more". Say what will happen:
-  "Try the example", "Check my files", "Download spreadsheet (.csv)".
+  "Try the demo", "Check files", "Download spreadsheet (.csv)".
 - Charts that only decorate. A number in a sentence is clearer for this data.
 
 ## Performance budget

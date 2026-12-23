@@ -67,7 +67,7 @@ const leadCount = (page) => page.locator("#review-leads > li").count();
     await page.click("#check-again");
     await page.waitForSelector("#review-summary:not([hidden]) li");
     assert.deepEqual(await page.locator("#review-problems li").allInnerTexts(), [
-      "Recount: enter how many $20 bills were counted, as a whole number. Write 0 if none.",
+      "Recount: enter the $20 bills count as a whole number (0 if none).",
     ]);
     assert.equal(await page.getAttribute('[data-field="recount.20.00"]', "aria-invalid"), "true");
     console.log(`${engine}: a blank recount line is named as the recount's and marked`);
@@ -86,7 +86,7 @@ const leadCount = (page) => page.locator("#review-leads > li").count();
     assert.deepEqual(firstTwenty, ["$20.00", "12", "$240.00"]);
     console.log(`${engine}: the recount is checked and both counts are compared from Python's figures`);
 
-    await page.click("text=Change the entries");
+    await page.click("text=Edit entries");
     await page.waitForURL(/#\/close$/);
     assert.equal(await page.inputValue('[data-field="counts.20.00"]'), "12");
     await page.goBack();
@@ -109,7 +109,7 @@ const leadCount = (page) => page.locator("#review-leads > li").count();
     await page.click("#recount-toggle");
     await fillRecount(page, RECOUNT);
     await checkAgain(page);
-    await page.click("text=Change the entries");
+    await page.click("text=Edit entries");
     await checkFromClose(page);
     assert.equal(await page.isHidden("#recount-sheet"), true);
     assert.equal(await page.getAttribute("#recount-toggle", "aria-expanded"), "false");

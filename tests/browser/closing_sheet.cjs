@@ -80,7 +80,7 @@ async function downloadSheet(page, directory) {
     await sheet.goto(pathToFileURL(recounted.path).href);
     await sheet.getByRole("heading", { name: "Drawer closing sheet", exact: true }).waitFor();
     assert.match(await sheet.innerText("body"), /Repeated shortages: Not run/);
-    assert.match(await sheet.innerText("body"), /Bank deposit to check: Not run/);
+    assert.match(await sheet.innerText("body"), /Bank deposit review: Not run/);
     assert.match(await sheet.innerText("body"), /Reviewed <count> & kept/);
     await sheet.emulateMedia({ media: "print" });
     assert.equal(await sheet.evaluate(() => getComputedStyle(document.querySelector("main")).marginTop), "0px");
@@ -88,7 +88,7 @@ async function downloadSheet(page, directory) {
     await offline.close();
     console.log(`${engine}: downloaded file opens offline and applies its print styles`);
 
-    await page.click("text=Change the entries");
+    await page.click("text=Edit entries");
     await page.check("#report-no");
     await page.click("#check-drawer");
     await page.waitForSelector("#review-result:not([hidden])");

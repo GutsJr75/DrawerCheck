@@ -51,9 +51,9 @@ def test_sheet_uses_the_checked_amounts_leads_and_coverage(case: str) -> None:
         assert lead["rule_code"] in content
         assert lead["message"] in "".join(Sheet(content).words)
         assert lead["limit_text"] in content
-    assert "First count" in content and "Recount, used for checks" not in content
+    assert "First count" in content and "Recount (used for checks)" not in content
     assert "Not run: no earlier shifts" in content
-    assert "Not run: one drawer is not a whole day" in content
+    assert "Not run: a single drawer cannot represent" in content
     assert "DEMO DATA ONLY" in content
     assert "supplied, not verified" in content
     assert "Settings are examples, not industry standards." in content
@@ -72,7 +72,7 @@ def test_recount_sheet_keeps_both_counts_against_the_same_expected_cash() -> Non
     assert "same expected cash" in content
     for amount in ("$665.65", "-$20.00", "$685.65", "$0.00", "$240.00", "$260.00"):
         assert amount in content
-    assert "Recount, used for checks" in content
+    assert "Recount (used for checks)" in content
     assert "No leads from the checks that ran." in content
     assert "Could be two digits swapped" not in content
 
@@ -138,7 +138,7 @@ def test_sheet_is_self_contained_printable_and_has_one_generation_time() -> None
     assert {tag for tag, _ in sheet.tags}.isdisjoint({"script", "link", "form"})
     assert sum(tag == "h1" for tag, _ in sheet.tags) == 1
     assert "Cash-sales review percentage" in content and "$13.16" in content
-    assert "Later edits are not included" in content
+    assert "later edits are not included" in content
 
 
 def test_a_later_check_cannot_change_an_earlier_download() -> None:

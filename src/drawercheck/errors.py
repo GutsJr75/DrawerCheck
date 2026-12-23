@@ -130,10 +130,10 @@ WEB_DUPLICATE = (
     "File {name!r} was selected more than once. Choose each required file once."
 )
 WEB_MISSING = "Missing files: {names}. Choose all seven required CSV files."
-WEB_DEMO_BODY = "The example does not need files or options. Try the example again without an upload."
-WEB_SHIFT_LIMIT = "This upload contains more than 1,000 shifts. Choose a smaller set of synthetic records."
+WEB_DEMO_BODY = "The sample demo does not accept uploaded files or query options. Run it again without attachments."
+WEB_SHIFT_LIMIT = "This upload exceeds the 1,000-shift demo limit. Reduce the number of shifts and try again."
 IMPORT_ROW_LIMIT = "{file_name} contains more than {limit:,} records."
-WEB_ROW_LIMIT = IMPORT_ROW_LIMIT + " Choose a smaller set of synthetic records."
+WEB_ROW_LIMIT = IMPORT_ROW_LIMIT + " Reduce the dataset size and try again."
 WEB_INVALID_CSV = "{file_name}: source line {line_number}, field {column}: {detail} Correct the file and upload all seven CSVs again."
 WEB_CSV_HEADER = "{file_name}: source line {line_number}, the first row (column names): {detail} Correct the file and upload all seven CSVs again."
 WEB_CSV_RECORD = "{file_name}: source line {line_number}: {detail} Correct the file and upload all seven CSVs again."
@@ -150,79 +150,77 @@ CSV_VALUE_LENGTH = (
 CALCULATION_DETAIL_LIMIT = (
     "This run has too many related shift codes to prepare its details."
 )
-WEB_DETAIL_LIMIT = "This set has too many overlapping shifts or multiple closing shifts for the same register and date. Choose a smaller set of synthetic records."
-WEB_RESPONSE_LIMIT = "These results contain too much detail for this demo. Choose fewer records or shorter text values and try again."
-WEB_EMPTY = "No shift or bank-deposit records were found. Add synthetic records to the CSVs and upload them again."
-WEB_UNAVAILABLE = "The check could not finish. Try again with the example or upload the seven CSVs again."
+WEB_DETAIL_LIMIT = "This dataset has too many overlapping shifts or multiple closings for the same register and date. Reduce the number of shifts and try again."
+WEB_RESPONSE_LIMIT = "These results contain too much detail for the hosted demo. Reduce the number of records or shorten text values and try again."
+WEB_EMPTY = "No shift or bank-deposit records were found. Add fictional records to the CSV files and upload them again."
+WEB_UNAVAILABLE = "The check could not be completed. Try the demo again or re-upload the seven CSV files."
 WEB_BAD_REQUEST = (
-    "The request could not be read. Choose the seven CSV files and try again."
+    "The request could not be read. Select all seven CSV files and try again."
 )
-WEB_NOT_FOUND = "This address is unavailable. Start a new check."
-WEB_METHOD = "This action does not accept that request method. Start a new check."
-WEB_NOTICE = "DEMO DATA ONLY: Use synthetic records. Flags are leads for review, not findings about a person. Results are not saved on the server."
+WEB_NOT_FOUND = "This page is unavailable. Start a new check."
+WEB_METHOD = "This endpoint does not accept that request method. Start a new check."
+WEB_NOTICE = "DEMO DATA ONLY: Use fictional records. Flags highlight records to review, not conclusions about staff. Results are not saved on the server."
 WEB_HTTP_ERROR = "The request could not be completed. Start a new check."
 
 # Checks made in the browser before sending. The page fills each {placeholder}.
-WEB_CLIENT_MISSING = "Choose {name}. It has not been added yet."
+WEB_CLIENT_MISSING = "Add {name} before running the check."
 WEB_CLIENT_NEEDED = "Still needed: {names}."
-WEB_CLIENT_FIX_FILES = "Correct the files marked Problem, then check again."
+WEB_CLIENT_FIX_FILES = "Fix the files marked Problem, then run the check again."
 WEB_CLIENT_UNKNOWN_NAME = (
-    "{name} was not added because it is not one of the seven required files."
+    "{name} was skipped because it is not one of the seven required CSV files."
 )
-WEB_CLIENT_RENAME = "{name} was not added. Rename it to {expected} and choose it again."
+WEB_CLIENT_RENAME = "{name} was skipped. Rename it to {expected} and add it again."
 WEB_CLIENT_TOO_LARGE = (
-    "The seven files add up to {size}. Together they must be {limit} or smaller."
+    "The selected files total {size}, which exceeds the {limit} limit."
 )
 WEB_CLIENT_NETWORK = (
-    "The demo server could not be reached. Check your connection and try again."
+    "Unable to reach the demo server. Check your connection and try again."
 )
-WEB_CLIENT_TIMEOUT = "The demo server did not answer in time. Try again in a moment."
-WEB_CLIENT_DRAWER_REPORT = "Choose whether you have the register report."
-WEB_CLIENT_DRAWER_DROPS = "Choose whether there were safe drops."
-WEB_CLIENT_DRAWER_ADD_DROP = "Add each safe drop, or choose No safe drops this shift."
+WEB_CLIENT_TIMEOUT = (
+    "The request timed out before the server responded. Try again in a moment."
+)
+WEB_CLIENT_DRAWER_REPORT = "Select whether a register report is available."
+WEB_CLIENT_DRAWER_DROPS = "Select whether safe drops occurred during this shift."
+WEB_CLIENT_DRAWER_ADD_DROP = "Enter each safe drop, or select No safe drops this shift."
 
 # One manually entered drawer (M11). Field messages fill {label} or {what}.
 DRAWER_REQUEST = (
-    "Send the drawer from the Close a drawer page as JSON, without URL options."
+    "Submit the drawer from the Close a drawer page as JSON without URL parameters."
 )
-DRAWER_TOO_LARGE = (
-    "The drawer entries are too large. Shorten long notes or IDs and try again."
-)
-DRAWER_SHAPE = "The drawer form sent unexpected, missing, or repeated fields. Reload the page and enter the drawer again."
-DRAWER_FIX = "Some entries need fixing. Each one is listed below."
+DRAWER_TOO_LARGE = "The submitted form exceeds the size limit. Shorten long notes or IDs and try again."
+DRAWER_SHAPE = "The request contained unexpected, missing, or duplicate fields. Reload the page and submit the drawer again."
+DRAWER_FIX = "Review the fields highlighted below before checking again."
 DRAWER_REQUIRED = "Enter {label}."
 DRAWER_TOO_LONG = "{label} can be at most {limit} characters."
 DRAWER_UNSAFE_TEXT = "{label} contains a hidden control character. Retype it."
 DRAWER_IDENTIFIER = (
-    "{label} cannot start or end with a space, or contain tabs or line breaks."
+    "{label} cannot start or end with spaces, or contain tabs or line breaks."
 )
-DRAWER_DATE = "Enter {label} as a real date, like 2026-11-02."
-DRAWER_TIME = "Enter {label} as a date and time, like 2026-11-02T20:00."
-DRAWER_TIMES_UNAVAILABLE = "This version cannot check a drawer without its opening and closing times. Find the shift slip or the register report."
-DRAWER_MONEY = "Enter {label} in dollars and cents, like 1316.40, without $ or commas."
+DRAWER_DATE = "Enter {label} as a valid date (for example, 2026-11-02)."
+DRAWER_TIME = "Enter {label} as a valid date and time (for example, 2026-11-02T20:00)."
+DRAWER_TIMES_UNAVAILABLE = "Opening and closing times are required to check a drawer in this version. Enter them from the shift slip or register report."
+DRAWER_MONEY = "Enter {label} as a two-decimal dollar amount without $ or commas (for example, 1316.40)."
 DRAWER_MONEY_LIMIT = "{label} must be {limit} or less."
 DRAWER_DROP_POSITIVE = (
-    "Each safe drop must be more than 0.00. Remove drops that did not happen."
+    "Each safe drop must be greater than 0.00. Remove any unused drop rows."
 )
-DRAWER_COUNT = "Enter how many {what} were counted, as a whole number. Write 0 if none."
-DRAWER_COUNT_LIMIT = "The number of {what} must be {limit:,} or less."
+DRAWER_COUNT = "Enter the {what} count as a whole number (0 if none)."
+DRAWER_COUNT_LIMIT = "The count for {what} must be {limit:,} or less."
 DRAWER_DROP_LIMIT = "Enter at most {limit} safe drops."
-DRAWER_DROPS_UNAVAILABLE = "This version cannot check a drawer without its safe drop log. Find the log, and choose No safe drops only if none were made."
-DRAWER_RECOUNT_COUNT = (
-    "Recount: enter how many {what} were counted, as a whole number. Write 0 if none."
-)
-DRAWER_RECOUNT_LIMIT = "Recount: the number of {what} must be {limit:,} or less."
+DRAWER_DROPS_UNAVAILABLE = "A safe drop log is required to check a drawer in this version. Confirm the log before selecting No safe drops."
+DRAWER_RECOUNT_COUNT = "Recount: enter the {what} count as a whole number (0 if none)."
+DRAWER_RECOUNT_LIMIT = "Recount: the count for {what} must be {limit:,} or less."
 DRAWER_LABELS = {
     "business_date": "the business date",
     "register_id": "the register",
     "cashier_id": "the cashier ID",
     "opened_at": "the opening time",
     "closed_at": "the closing time",
-    "opening_float": "the starting cash",
+    "opening_float": "the opening float",
     "cash_sales": "cash sales",
     "cash_refunds": "cash refunds",
-    "paid_ins": "paid in",
-    "paid_outs": "paid out",
+    "paid_ins": "paid-ins",
+    "paid_outs": "paid-outs",
     "amount": "the safe drop amount",
     "bag_number": "the bag number",
     "verifier_id": "the verifier ID",

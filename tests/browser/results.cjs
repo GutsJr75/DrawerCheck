@@ -22,9 +22,9 @@ async function checkMixedDay(page) {
   const day = page.locator('[data-day="2026-09-01"]');
   const title = day.locator(":scope > .lead-meta");
   assert.match(await title.innerText(), /Missing or inconsistent records/);
-  assert.match(await title.innerText(), /Bank deposit to check/);
+  assert.match(await title.innerText(), /Bank deposit review/);
   await page.check("#filter-level [value=note]");
-  assert.equal(await title.innerText(), "Bank deposit to check");
+  assert.equal(await title.innerText(), "Bank deposit review");
   assert.match(await day.innerText(), /Needs review/);
   assert.match(await day.innerText(), /1 of 2 leads/);
   await day.locator("summary").click();
@@ -40,7 +40,7 @@ async function checkMixedDay(page) {
   try {
     const page = await browser.newPage();
     await page.goto(base);
-    await page.getByRole("link", { name: "Explore analytics" }).click();
+    await page.getByRole("link", { name: "View analytics" }).click();
     await page.waitForURL(base + "/analytics");
     assert.match(await page.innerText("#deposit"), /-\$100\.00/);
     await page.locator("#weekdays summary").first().press("Enter");

@@ -147,12 +147,12 @@ def test_page_shell_has_landmarks_notice_and_footer(client) -> None:
     )
     assert "| DrawerCheck" in text
     assert "Example data only. Do not upload real store records." in text
-    assert "Not for real cash control." in text
-    assert "Files are checked, then deleted. Nothing is saved." in text
-    assert "Upload demo CSVs" in text
+    assert "not intended for live cash control." in text
+    assert "Uploaded files are deleted after checking, and nothing is saved." in text
+    assert "Upload sample CSVs" in text
     assert (
-        "Results disappear when you refresh or close this page. "
-        "Download a report to keep a copy."
+        "Results clear when you refresh or close this tab. "
+        "Export a report to save a copy."
     ) in text
 
 
@@ -273,14 +273,15 @@ def test_start_explains_the_sequence_and_qualifies_available_inputs(client) -> N
     """Start explains a real process without claiming ticked inputs balance."""
     html = client.get("/").get_data(as_text=True)
     start = html.split('id="view-start"', 1)[1].split('id="view-prepare"', 1)[0]
-    assert "How a check works" in start
+    assert "How it works" in start
     process = re.search(r"<ol>(.*?)</ol>", start, re.S).group(1)
     assert re.findall(r"<h3>(.*?)</h3>", process) == ["Count", "Compare", "Review"]
-    assert "not a finding about anyone" in process
+    assert "not conclusions about staff" in process
     assert "This free demo server sleeps" not in start
     assert 'id="start-slow" hidden' in start
     assert (
-        "Ticks mean input records are available, not that the drawer balances." in start
+        "Checkmarks indicate that source records are present, not that the drawer balances."
+        in start
     )
     rows = re.findall(r'<tr data-line="([a-z_]+)"[^>]*>(.*?)</tr>', start, re.S)
     ticked = [key for key, row in rows if 'class="input-tick"' in row]
@@ -364,7 +365,8 @@ def test_results_detail_previews_and_group_units(client) -> None:
     assert len(previews) == 6
     assert all("open" not in attrs for tag, attrs in page.tags if tag == "details")
     assert (
-        "More detail" in text and "Every drawer, including those without leads." in text
+        "Additional detail" in text
+        and "Full drawer list, including drawers with no leads." in text
     )
 
 
@@ -391,8 +393,8 @@ def test_drawer_outcomes_toggle_and_availability_ticks_have_semantics(client) ->
     ]
     assert len(ticks) == 6
     assert all(attrs["aria-hidden"] == "true" and "hidden" in attrs for attrs in ticks)
-    assert "Ticked values are available for this calculation." in text
-    assert "A zero for safe drops does not prove a source row was supplied." in text
+    assert "Checkmarks show inputs available for this calculation." in text
+    assert "A $0.00 safe-drop total does not guarantee a drop row was supplied." in text
     regions = [
         (tag, attrs)
         for tag, attrs in page.tags
@@ -459,9 +461,9 @@ def test_navigation_waiting_and_download_hooks(client) -> None:
     assert [href for href in in_page if not href.startswith("#/")] == ["#main"]
     assert {"#/", "#/prepare", "#/results", "#/close"} <= set(in_page)
     for words in (
-        "Results are not saved. Run the example again or upload your files.",
-        "This drawer is not in the current results",
-        "The demo server may be waking up. This usually takes about a minute.",
+        "Results are not saved between sessions. Run the demo again or upload your files to start over.",
+        "Drawer not found in current results",
+        "The demo server is waking up. This usually takes about a minute.",
     ):
         assert words in text
     cancels = [
@@ -483,10 +485,10 @@ def test_prepare_view_lists_the_seven_files_and_messages(client) -> None:
     ]
     assert page.found("message") == web.CLIENT_MESSAGES
     assert (
-        "Use example data only. Files are checked and then deleted; nothing is saved."
+        "Fictional data only. Files are deleted after processing, and nothing is saved."
         in text
     )
-    assert "There is a problem with your files" in text
+    assert "Review the file errors below" in text
     assert "Up to 1,000 shifts, 2,000 safe drops, and 2,000 bank deposits." in text
     assert "up to 2 MiB (2,097,152 bytes)" in text
 
@@ -498,10 +500,13 @@ def test_prepare_steps_keep_native_selection_and_filename_help(client) -> None:
     steps = re.search(r'<ol class="prepare-steps work-main">(.*?)</ol>', prepare, re.S)
     assert steps
     assert re.findall(r"<h2[^>]*>(.*?)</h2>", steps.group(1)) == [
-        "Add the seven files",
-        "Check the files",
+        "Add all seven CSV files",
+        "Validate and run",
     ]
-    assert "Ready means added. Check my files checks the contents." in prepare
+    assert (
+        "Ready means a file has been selected. Select Check files to validate its contents"
+        in prepare
+    )
     assert steps.group(1).index('class="file-list"') < steps.group(1).index(
         'id="check-files"'
     )
@@ -761,7 +766,7 @@ def test_close_a_drawer_fields_match_the_drawer_contract(client) -> None:
     sheet = next(attrs for _, attrs in page.tags if attrs.get("id") == "recount-sheet")
     assert "hidden" in sheet
     for words in (
-        "Use made-up figures only. This demo is not for real store records",
+        "Use fictional figures only. Do not enter real store records",
         "No safe drops this shift",
         "Drop log not available",
         "Times not available",
@@ -775,10 +780,13 @@ def test_close_a_drawer_fields_match_the_drawer_contract(client) -> None:
 def test_review_says_what_sign_off_is_and_is_not(client) -> None:
     """The sign-off is typed text, the limit comes from the settings, and nothing is saved."""
     page, text = _page(client)
-    assert "A difference of $20.00 or more needs a verifier ID and a note." in text
-    assert "it is not a login or a signature, and nobody is checked against it" in text
-    assert "Nothing here is saved." in text
-    assert "Verifier ID (not checked)" in text
+    assert "Differences of $20.00 or more require a verifier ID and note." in text
+    assert (
+        "The verifier ID is plain text only; it is not a login, signature, or identity check."
+        in text
+    )
+    assert "Nothing is saved." in text
+    assert "Verifier ID (unverified text)" in text
     coverage = next(attrs for _, attrs in page.tags if attrs.get("id") == "coverage")
     assert [
         coverage[key] for key in ("data-ran_no_lead", "data-ran_lead", "data-not_run")

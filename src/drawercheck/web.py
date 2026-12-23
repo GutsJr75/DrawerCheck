@@ -55,12 +55,12 @@ CONTENT_SECURITY_POLICY = (
 )
 # Public words for each code, sent once per response so every screen agrees.
 RULE_LABELS = {
-    "R01_VARIANCE": "Cash difference to check",
-    "R02_SINGLE_DENOMINATION": "Possible single bill",
+    "R01_VARIANCE": "Cash difference",
+    "R02_SINGLE_DENOMINATION": "Single-bill match",
     "R03_TRANSPOSITION_HINT": "Possible swapped digits",
     "R04_REPEAT_SHORT": "Repeated shortages",
     "R05_MISSING_VERIFIER_OR_NOTE": "Missing sign-off",
-    "R08_DEPOSIT": "Bank deposit to check",
+    "R08_DEPOSIT": "Bank deposit review",
     "R09_DATA_INTEGRITY": "Missing or inconsistent records",
 }
 SEVERITY_LABELS = {"info": "Note", "warn": "Check", "review": "Needs review"}
@@ -91,63 +91,63 @@ TAPE_LINES = (
         "",
         "",
         "Opening float",
-        "Cash put in the drawer at the start of the shift, so the cashier can give change.",
+        "Cash placed in the drawer at the start of the shift to make change.",
     ),
     TapeLine(
         "cash_sales",
         "+",
         "Plus",
         "Cash sales",
-        "Sales paid in cash, as recorded by the register.",
+        "Total cash sales recorded by the register, before refunds.",
     ),
     TapeLine(
         "paid_ins",
         "+",
         "Plus",
         "Paid-ins",
-        "Cash added to the drawer that did not come from a sale.",
+        "Non-sale cash added to the drawer during the shift.",
     ),
     TapeLine(
         "cash_refunds",
         "-",
         "Minus",
         "Cash refunds",
-        "Cash given back to customers for returns.",
+        "Cash returned to customers for refunds.",
     ),
     TapeLine(
         "paid_outs",
         "-",
         "Minus",
         "Paid-outs",
-        "Cash taken from the drawer to pay for something, such as supplies.",
+        "Cash removed from the drawer for store expenses such as supplies, excluding safe drops.",
     ),
     TapeLine(
         "safe_drops",
         "-",
         "Minus",
         "Safe drops",
-        "Cash moved from the drawer to the safe during the shift.",
+        "Cash transferred from the drawer to the safe during the shift.",
     ),
     TapeLine(
         "expected",
         "=",
         "Equals",
         "Expected cash",
-        "What the drawer should hold, worked out from the lines above.",
+        "Calculated cash balance based on the entries above.",
     ),
     TapeLine(
         "counted",
         "",
         "",
         "Counted cash",
-        "What was actually counted in the drawer at closing.",
+        "Total cash physically counted in the drawer at closing.",
     ),
     TapeLine(
         "difference",
         "",
         "",
         "Difference",
-        "Counted cash minus expected cash. Below zero means the drawer is short.",
+        "Counted cash minus expected cash. A negative value indicates a shortage.",
     ),
 )
 # The Start view's example is drawer 2026-09-03-R1; a test compares it with /api/demo.
@@ -163,13 +163,13 @@ EXAMPLE_TAPE = {
     "difference": "-$20.00",
 }
 FILE_DESCRIPTIONS = {
-    "cashiers.csv": "Cashiers and managers, each with an ID and a name",
-    "registers.csv": "The registers in the store",
-    "shifts.csv": "Who worked each register, when, and the cash it started with",
-    "pos_totals.csv": "Sales and other totals recorded by each register",
-    "safe_drops.csv": "Cash moved from a drawer to the safe during a shift",
-    "cash_counts.csv": "The closing count of each bill and coin",
-    "bank_deposits.csv": "Cash deposits recorded by the bank",
+    "cashiers.csv": "Cashier and manager IDs with display names",
+    "registers.csv": "Registers configured for the store",
+    "shifts.csv": "Register assignments, shift times, and opening floats",
+    "pos_totals.csv": "Sales, refunds, paid-ins, and paid-outs per shift",
+    "safe_drops.csv": "Cash transferred from drawers to the safe",
+    "cash_counts.csv": "Closing counts by bill and coin denomination",
+    "bank_deposits.csv": "Cash deposits posted by the bank",
 }
 # The page reads these from the template, so browser messages stay in errors.py.
 CLIENT_MESSAGES = {
@@ -253,14 +253,14 @@ def _lead_data(flag: Flag, config: Config) -> dict:
     limit = ""
     if flag.rule_code == "R01_VARIANCE":
         limit = (
-            f"Balanced up to {format_cents(evidence['within_tolerance_cents'])}; "
+            f"Thresholds: balanced up to {format_cents(evidence['within_tolerance_cents'])}; "
             f"Check at {format_cents(evidence['warn_cents'])}; "
             f"Needs review at {format_cents(evidence['review_threshold_cents'])}."
         )
     elif flag.rule_code == "R04_REPEAT_SHORT":
         limit = (
-            f"Pattern limit: at least {evidence['min_shifts']} shortages of "
-            f"{format_cents(evidence['warn_cents'])} or more in the last "
+            f"Threshold: {evidence['min_shifts']} or more shortages of at least "
+            f"{format_cents(evidence['warn_cents'])} within the last "
             f"{evidence['window']} shifts."
         )
     elif flag.rule_code == "R05_MISSING_VERIFIER_OR_NOTE":
@@ -272,7 +272,7 @@ def _lead_data(flag: Flag, config: Config) -> dict:
         days = evidence["max_lag_days"]
         limit = f"Matching window: {days} {'day' if days == 1 else 'days'} after the business date."
         if evidence["issue"] == "mismatch":
-            limit += f" Differences of {format_cents(config.review_cents)} or more need review."
+            limit += f" Differences of {format_cents(config.review_cents)} or more require review."
     values["limit_text"] = limit
     return values
 

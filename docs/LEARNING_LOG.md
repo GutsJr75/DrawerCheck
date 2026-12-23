@@ -2200,3 +2200,33 @@ publish its server revision. The 59-shift upload retained the September 1
 deposit after removing R2, producing both a missing-register lead and an
 unmatched bank entry. The Note filter showed one of two leads while the
 overall level stayed Needs review. No real store data was used.
+
+## 2026-12-23: Website copy polish
+
+- Built: Rewrote user-facing copy across `_footer.html`, `index.html`,
+  `analytics.html`, `web.py`, web/drawer messages in `errors.py`, coverage
+  wording in `drawer.py`, and `closing_sheet.py` (with regenerated
+  `examples/sample_closing_sheet.html`). Standardized terminology such as
+  `Opening float`, `Quantity`, `Review leads`, `Check coverage`, `Cash
+  difference`, `Single-bill match`, and `Bank deposit review`, and updated
+  matching assertions in Python and browser test scripts.
+- Learned: Checking `app.js` placeholder calls before editing prevented
+  inserting an unexpanded `{date}` token into `data-day-incomplete`, and
+  checking `rules.py` confirmed R02 matches bills only so `Single-bill match`
+  stays accurate. Keeping CLI error strings untouched preserved exact parity
+  with `docs/TROUBLESHOOTING.md`.
+- Interview question: How do you standardize UI terminology across a Python
+  API, server-rendered templates, downloadable snapshots, and browser tests
+  without changing business logic or breaking accessibility labels?
+
+Local verification on 2026-12-23 (Python 3.12.16, `.venv` with Flask 3.1.3):
+`pytest -q` passed (856 passed, 16 opt-in browser cases skipped);
+`ruff check .` and `ruff format --check .` passed (96 files);
+`node --check src/drawercheck/static/app.js` passed; prohibited punctuation
+scan passed; CSS/JS total stayed 87,823 / 90,000 bytes. Python Playwright
+driving local Google Chrome captured ten screenshots in
+[2026-12-23-copy-polish](screenshots/2026-12-23-copy-polish/) and passed
+layout-fit checks at 1,280 px light and 320 px dark (100% and 200% text on
+Start, Analytics, and Results) with zero console or page errors. Node-driven
+Chrome/WebKit CI (`tests/test_web_browser.py`), push, and live Render
+deployment were not run in this session.

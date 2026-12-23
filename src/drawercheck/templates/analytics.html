@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Review a deposit difference, missing counts and recurring shortages using fictional cash drawer records.">
-  <title>Cash drawer analytics | DrawerCheck</title>
+  <meta name="description" content="Explore a deposit discrepancy, missing cash counts, and rolling shortage windows built from fictional cash drawer records in Python and SQLite.">
+  <title>Analytics | DrawerCheck</title>
   <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
@@ -17,14 +17,14 @@
   {% macro method(topic, filename) %}
     <details class="help">
       <summary>View SQL<span class="visually-hidden"> for {{ topic }}</span></summary>
-      <p>The Python command prepares the tables in memory.
-        <a href="{{ source }}/src/drawercheck/sql/analytics/{{ filename }}">Open query on GitHub</a></p>
+      <p>The CLI prepares the analytical tables in memory before running this query.
+        <a href="{{ source }}/src/drawercheck/sql/analytics/{{ filename }}">View query on GitHub</a></p>
       <pre><code>{{ queries[filename] }}</code></pre>
     </details>
     <details class="help">
       <summary>Reproduce with Python<span class="visually-hidden"> for {{ topic }}</span></summary>
-      <p>After <a href="{{ source }}/README.md#try-the-command-line-in-3-steps">installing DrawerCheck</a>, run these commands
-        in a fresh folder with the default settings.</p>
+      <p>With DrawerCheck <a href="{{ source }}/README.md#try-the-command-line-in-3-steps">installed</a>, run these commands
+        in an empty directory using the default settings.</p>
       <pre><code>{{ caller() }}</code></pre>
     </details>
   {% endmacro %}
@@ -48,13 +48,13 @@
       <div class="finding">
         <div>
           <p class="period">Demo Store #001, September 21, 2026</p>
-          <h1 id="deposit-title">Two balanced drawers, a $100 deposit gap</h1>
-          <p class="lead">Both drawers were within $1.00 of their expected cash. The bank
-            recorded $100 less than the expected deposit.</p>
-          <p>Each register contributes the counted cash and safe drops, less the
-            $200 kept for the next shift.</p>
-          <p><strong class="next-check">Next check</strong> Compare the deposit slip with the bank entry and posting date
-            to investigate the difference.</p>
+          <h1 id="deposit-title">Balanced drawers with a $100 deposit gap</h1>
+          <p class="lead">Both registers closed within the $1.00 tolerance, yet the bank
+            recorded $100.00 less than the combined expected deposit.</p>
+          <p>Each register contributes its counted cash and safe drops, minus the
+            $200.00 opening float retained for the next shift.</p>
+          <p><strong class="next-check">Next step</strong> Compare the physical deposit slip against the bank entry and posting date
+            to locate the difference.</p>
         </div>
         <div class="tape-paper">
           <table class="tape">
@@ -82,14 +82,14 @@ drawercheck analyze-deposits --db demo.db
       <div class="finding">
         <div>
           <p class="period">12 weeks, October 5 to December 27, 2026</p>
-          <h2 id="weekday-title">Six short Tuesdays at one register</h2>
-          <p>The control and comparison use the same 168 fictional shifts.
-            Only the records change.</p>
-          <p><strong>R1 on Tuesdays.</strong> Omitting six $25 paid-outs raised expected cash.
-            Six of 12 drawers came up short, totaling {{ example.tuesday_shortage }}, or {{ example.tuesday_rate }}
-            per $1,000 in cash sales. The deposits still matched.</p>
-          <p><strong>R2 on Saturdays.</strong> Nine drawers balanced. Three counts were missing,
-            so the results cover only 75% of Saturdays.</p>
+          <h2 id="weekday-title">Six Tuesday shortages on register R1</h2>
+          <p>Both runs cover the same 168 fictional shifts across 12 weeks;
+            only the underlying records differ between the control and comparison datasets.</p>
+          <p><strong>Register R1 (Tuesdays):</strong> Omitting six $25.00 paid-outs raised expected cash
+            and produced six shortages out of 12 shifts, totaling {{ example.tuesday_shortage }} ({{ example.tuesday_rate }}
+            per $1,000 in cash sales). Daily bank deposits still matched.</p>
+          <p><strong>Register R2 (Saturdays):</strong> Nine drawers balanced and three closing counts were
+            omitted, leaving 75% Saturday coverage for variance reporting.</p>
         </div>
         <figure>
           <img src="{{ url_for('static', filename='weekday-outcomes.png') }}" width="1512" height="675"
@@ -102,7 +102,7 @@ drawercheck analyze-deposits --db demo.db
         <div>
           <div class="table-scroll" role="region" tabindex="0" aria-labelledby="weekday-caption">
             <table class="data-table">
-              <caption id="weekday-caption">Only two of 14 groups changed</caption>
+              <caption id="weekday-caption">Two of 14 register-weekday groups changed</caption>
               <thead>
                 <tr>
                   <th scope="col">Shift group</th>
@@ -122,14 +122,13 @@ drawercheck analyze-deposits --db demo.db
             </table>
           </div>
           <p class="hint">Counted shows closed shifts with both cash counts and register totals out of all imported shifts.
-            Short uses only those closed shifts.
-            The rate per $1,000 also requires positive cash sales.</p>
+            Shortages are measured against those counted shifts, and the rate per $1,000 also excludes shifts without positive cash sales.</p>
         </div>
         <div>
-          <h3>Why were there no repeat alerts?</h3>
-          <p>All six shortages exceeded $5. They alternated between two cashier IDs,
-            falling 14 shifts apart in each history. Each ten-shift window contained
-            at most one. Grouping by register and weekday revealed the pattern.</p>
+          <h3>Why no repeat-shortage alerts fired</h3>
+          <p>Although all six shortages exceeded the $5.00 threshold, they alternated between two cashier IDs
+            and fell 14 shifts apart within each cashier's history. No ten-shift rolling window held more than one
+            shortage, so the cashier-level alert stayed silent until records were grouped by register and weekday.</p>
         </div>
       </div>
       {% call method('weekday patterns', 'weekday_shortages.sql') -%}
@@ -148,18 +147,17 @@ drawercheck analyze-shortages --db comparison.db
       <div class="finding">
         <div>
           <p class="period">September 2026, 60-shift demo</p>
-          <h2 id="history-title">When do shortages repeat?</h2>
-          <p>The example policy flags three or more shortages of at least $5
-            in the last ten shifts for one cashier ID, including the current shift.</p>
-          <p>The two periods overlap. Adding the counts would count some
-            shortages twice.</p>
-          <p><strong class="next-check">Next check</strong> Review the original count sheets and cash movements
-            for the shifts in each period.</p>
+          <h2 id="history-title">Rolling shortage windows</h2>
+          <p>Under the default policy, a repeat alert triggers when a cashier ID records three or more
+            shortages of at least $5.00 within ten consecutive shifts, including the current shift.</p>
+          <p>Because the two flagged windows below share shifts, their counts overlap and cannot be added together.</p>
+          <p><strong class="next-check">Next step</strong> Review the original count sheets and cash-movement records
+            for the shifts inside each window.</p>
         </div>
         <div class="table-scroll" role="region" tabindex="0" aria-labelledby="window-caption">
           <table class="data-table">
-            <caption id="window-caption">Repeat alerts by closing shift</caption>
-            <thead><tr><th scope="col">Last shift</th><th scope="col" class="number">Shortages / shifts</th></tr></thead>
+            <caption id="window-caption">Flagged rolling windows</caption>
+            <thead><tr><th scope="col">Closing shift</th><th scope="col" class="number">Shortages / shifts</th></tr></thead>
             <tbody>
               {% for row in example.windows %}
               <tr><th scope="row">{{ row.shift_code }}</th>
@@ -178,16 +176,16 @@ drawercheck analyze-shortages --db demo.db
     </section>
 
     <details class="help engineering">
-      <summary>How the figures are verified</summary>
-      <p>This page uses fixed fictional examples. A test regenerates the records
-        and checks the displayed data against fresh Python and SQLite results.</p>
-      <p>Python calculates in integer cents. SQLite stores derived cents as text
-        in STRICT tables. A Python aggregate sums those values exactly, even when
-        the total exceeds SQLite's signed 64-bit integer range.
-        <a href="{{ source }}/src/drawercheck/analytics.py">See the calculations</a></p>
-      <p>A separate import test searches 2,000 similar records for a missing key.
-        SQLite interrupts the lookup if it reaches 1,000 instructions.
-        <a href="{{ source }}/tests/test_workload.py">See the lookup test</a></p>
+      <summary>Verification and implementation</summary>
+      <p>These figures come from fixed fictional datasets. An automated test regenerates each dataset
+        and verifies every displayed value against fresh Python and SQLite output.</p>
+      <p>Reconciliation runs in Python using integer cents, while SQLite stores derived cent totals as text
+        inside STRICT tables. A Python aggregate sums those values exactly, avoiding overflow past SQLite's
+        signed 64-bit integer limit.
+        <a href="{{ source }}/src/drawercheck/analytics.py">View calculation code</a></p>
+      <p>A separate workload test searches 2,000 similar records for a missing key and fails if SQLite
+        reaches 1,000 VM instructions, confirming that the duplicate-lookup index remains active.
+        <a href="{{ source }}/tests/test_workload.py">View workload test</a></p>
     </details>
   </main>
   {% include "_footer.html" %}

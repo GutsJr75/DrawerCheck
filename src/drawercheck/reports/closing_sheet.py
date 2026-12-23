@@ -113,7 +113,7 @@ def _identity(shift: dict, labels: dict) -> str:
             ("Drawer code", shift["shift_code"]),
             ("Opened (local time)", _when(shift["opened_at"], labels)),
             ("Closed (local time)", _when(shift["closed_at"], labels)),
-            ("Starting cash", shift["opening_float_amount"]),
+            ("Opening float", shift["opening_float_amount"]),
         ],
     )
 
@@ -131,7 +131,7 @@ def _outcomes(drawer: dict, labels: dict, first: dict | None) -> str:
         outcomes += "<p>Both counts are compared with the same expected cash from this check. Leads and coverage use the recount.</p>"
         outcomes += _table(
             "First count and recount",
-            ("Field", "First count", "Recount, used for checks"),
+            ("Field", "First count", "Recount (used for checks)"),
             [
                 ("Counted cash", first["counted_amount"], drawer["counted_amount"]),
                 ("Difference", first["variance_amount"], drawer["variance_amount"]),
@@ -153,13 +153,13 @@ def _register_report(shift: dict) -> str:
             "Register report",
             ("Cash movement", "Amount"),
             [
-                ("Cash sales, before refunds", pos["cash_sales_amount"]),
+                ("Cash sales (before refunds)", pos["cash_sales_amount"]),
                 ("Cash refunds", pos["cash_refunds_amount"]),
-                ("Paid in", pos["paid_ins_amount"]),
-                ("Paid out, not safe drops", pos["paid_outs_amount"]),
+                ("Paid-ins", pos["paid_ins_amount"]),
+                ("Paid-outs (excluding safe drops)", pos["paid_outs_amount"]),
             ],
         )
-    report += "<p>Expected cash = starting cash + cash sales + paid in - cash refunds - paid out - safe drops. Difference = counted cash - expected cash.</p>"
+    report += "<p>Expected cash = opening float + cash sales + paid-ins - cash refunds - paid-outs - safe drops. Difference = counted cash - expected cash.</p>"
     return report
 
 
@@ -186,7 +186,7 @@ def _counts(drawer: dict, first: dict | None) -> str:
     )
     if first:
         counts += _count_sheet(
-            "Recount, used for checks", shift["counts"], drawer["counted_amount"]
+            "Recount (used for checks)", shift["counts"], drawer["counted_amount"]
         )
     return counts
 
@@ -222,7 +222,7 @@ def _signoff(shift: dict) -> str:
             ("Note (supplied, not verified)", shift["variance_note"] or "Not supplied"),
         ],
     )
-    signoff += "<p>A typed ID and note are not a login or signature. They do not prove who reviewed the drawer. Reviewed and balanced are separate concepts.</p>"
+    signoff += "<p>A typed ID and note are not a login or signature, and do not verify who reviewed the drawer. Reviewed and balanced are separate states.</p>"
     return signoff
 
 
@@ -257,10 +257,10 @@ def render(data: dict, config: Config, *, generated_at: str | None = None) -> st
         + _section("Register report and calculation", _register_report(shift))
         + _section("Safe drops", _drop_log(data["safe_drops"]))
         + _counts(drawer, first)
-        + _section("What to look at", _leads(drawer, labels))
+        + _section("Review leads", _leads(drawer, labels))
         + _section(
-            "Which checks ran",
-            "<p>One drawer cannot establish patterns over time or a whole day's bank deposit. Missing information stays unknown.</p>"
+            "Check coverage",
+            "<p>A single drawer cannot detect multi-shift patterns or verify a full day's bank deposit. Missing information stays unknown.</p>"
             + _coverage(data["coverage"]),
         )
         + _section("Reviewer details", _signoff(shift))
@@ -269,8 +269,8 @@ def render(data: dict, config: Config, *, generated_at: str | None = None) -> st
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drawer closing sheet</title><style>{REPORT_CSS}{_CSS}</style></head>
-<body><main><p class="demo">DEMO DATA ONLY. Fictional records. Not for real cash control.</p>
+<body><main><p class="demo">DEMO DATA ONLY. Fictional records. Not for live cash control.</p>
 <header><h1>Drawer closing sheet</h1><p>{_e(labels["dates"][shift["business_date"]])}, register {_e(shift["register_id"])}</p>
 <p class="generated">Generated {_e(generated_at)} (UTC). Open this file offline or use your browser's Print command.</p></header>
-{sections}<footer><p>Flags are leads for review, not findings about a person. Settings are examples, not industry standards.</p>
-<p>This file contains only the checked snapshot. Later edits are not included. The website keeps no saved history.</p></footer></main></body></html>"""
+{sections}<footer><p>Flags highlight records to review, not conclusions about staff. Settings are examples, not industry standards.</p>
+<p>This snapshot reflects only the checked submission; later edits are not included, and the website saves no history.</p></footer></main></body></html>"""

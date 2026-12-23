@@ -304,12 +304,12 @@ def test_summary_counts_keep_drawers_leads_and_days_separate(
                 "warn_cents": 500,
                 "review_threshold_cents": 1250,
             },
-            "Balanced up to $1.00; Check at $5.00; Needs review at $12.50.",
+            "Thresholds: balanced up to $1.00; Check at $5.00; Needs review at $12.50.",
         ),
         (
             "R04_REPEAT_SHORT",
             {"min_shifts": 3, "warn_cents": 500, "window": 10},
-            "Pattern limit: at least 3 shortages of $5.00 or more in the last 10 shifts.",
+            "Threshold: 3 or more shortages of at least $5.00 within the last 10 shifts.",
         ),
         (
             "R05_MISSING_VERIFIER_OR_NOTE",
@@ -319,7 +319,7 @@ def test_summary_counts_keep_drawers_leads_and_days_separate(
         (
             "R08_DEPOSIT",
             {"issue": "mismatch", "max_lag_days": 1},
-            "Matching window: 1 day after the business date. Differences of $77.00 or more need review.",
+            "Matching window: 1 day after the business date. Differences of $77.00 or more require review.",
         ),
         (
             "R08_DEPOSIT",
@@ -962,7 +962,7 @@ def test_record_caps_before_opening_database(
         assert response.status_code == 400
         assert (
             response.get_json()["error"]["message"]
-            == f"{file_name} contains more than 2,000 records. Choose a smaller set of synthetic records."
+            == f"{file_name} contains more than 2,000 records. Reduce the dataset size and try again."
         )
         assert opened == []
 
@@ -1066,7 +1066,7 @@ def test_roster_caps_before_database(
     if count > limit:
         assert (
             response.get_json()["error"]["message"]
-            == f"{file_name} contains more than {limit:,} records. Choose a smaller set of synthetic records."
+            == f"{file_name} contains more than {limit:,} records. Reduce the dataset size and try again."
         )
 
 

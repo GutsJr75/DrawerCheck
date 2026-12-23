@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="A learning demo that compares a closing cash count with the register's records, using fictional data.">
-  <title>Check a cash drawer | DrawerCheck</title>
+  <meta name="description" content="Cash drawer reconciliation demo built with Python and SQLite. Compare closing counts with register records, review discrepancies, and inspect the SQL behind the results using fictional data.">
+  <title>Cash drawer reconciliation | DrawerCheck</title>
   <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
@@ -43,24 +43,24 @@
   {% include "_header.html" %}
   <main id="main" class="wrap" tabindex="-1">
     <noscript>
-      <p class="inline-error">This demo needs JavaScript to run checks. Turn it on and reload the page.</p>
+      <p class="inline-error">JavaScript is required to run reconciliation checks in this demo. Enable it and reload the page.</p>
     </noscript>
 
-    <section id="view-start" class="view" aria-labelledby="start-heading" data-title="Check a cash drawer | DrawerCheck">
+    <section id="view-start" class="view" aria-labelledby="start-heading" data-title="Cash drawer reconciliation | DrawerCheck">
       <div class="start-grid">
         <div>
-          <p class="note" id="not-saved" hidden>Results are not saved. Run the example again or upload your files.</p>
-          <h1 id="start-heading" tabindex="-1">Check a cash drawer against its records</h1>
-          <p class="lead">Compare the cash counted at closing with the expected amount. See which records need a second look.</p>
+          <p class="note" id="not-saved" hidden>Results are not saved between sessions. Run the demo again or upload your files to start over.</p>
+          <h1 id="start-heading" tabindex="-1">Reconcile cash drawers with register records</h1>
+          <p class="lead">Compare end-of-shift cash counts against expected balances, surface discrepancies for review, and inspect the records behind each figure.</p>
           <div class="actions">
-            <button type="button" class="button button-primary" id="try-example" data-busy-text="Checking the example...">Try the example</button>
+            <button type="button" class="button button-primary" id="try-example" data-busy-text="Running demo...">Try the demo</button>
             <button type="button" class="button button-secondary" id="start-cancel" hidden>Cancel</button>
-            <a class="button button-secondary" href="{{ url_for('analytics') }}">Explore analytics</a>
+            <a class="button button-secondary" href="{{ url_for('analytics') }}">View analytics</a>
           </div>
-          <p class="waiting-slow" id="start-slow" hidden>The demo server may be waking up. This usually takes about a minute.</p>
+          <p class="waiting-slow" id="start-slow" hidden>The demo server is waking up. This usually takes about a minute.</p>
           <div class="request-error" id="start-error" role="alert" data-retry="Try again"></div>
           <nav class="start-links" aria-label="Other ways to check a drawer">
-            <a href="#/prepare">Upload demo CSVs</a>
+            <a href="#/prepare">Upload sample CSVs</a>
             <a href="#/close">Close a drawer</a>
           </nav>
           <ul class="demo-facts" aria-label="Demo and analytics at a glance">
@@ -71,62 +71,62 @@
         </div>
 
         <div>
-          <div class="tape-region" role="region" aria-label="Example count tape" tabindex="0">
+          <div class="tape-region" role="region" aria-label="Sample count tape" tabindex="0">
             <figure class="tape-figure">
               <div class="tape-paper">
                 {% call tape("example", amounts=example_tape, word="Short", level="Needs review", level_class="status-review") -%}
                   Register R1, September 3, 2026<span class="tape-code">Shift 2026-09-03-R1</span>
                 {%- endcall %}
               </div>
-              <figcaption>Example from the built-in demo. Ticks mean input records are available, not that the drawer balances.</figcaption>
+              <figcaption>Sample shift from the built-in dataset. Checkmarks indicate that source records are present, not that the drawer balances.</figcaption>
             </figure>
           </div>
           <details class="help">
-            <summary>What do these lines mean?</summary>
+            <summary>Line definitions</summary>
             <dl class="definitions">
               {% for line in tape_lines %}
               <dt>{{ line.label }}</dt>
               <dd>{{ line.definition }}</dd>
               {% endfor %}
               <dt>Needs review</dt>
-              <dd>The difference is large enough that a person should recount and check the records. It is a lead to check, not a finding about anyone.</dd>
+              <dd>The difference exceeds the review threshold. Recount the drawer and verify the shift records before drawing conclusions.</dd>
             </dl>
           </details>
         </div>
       </div>
       <section id="check-process" class="check-process" aria-labelledby="process-heading">
-        <h2 id="process-heading">How a check works</h2>
+        <h2 id="process-heading">How it works</h2>
         <ol>
-          <li><h3>Count</h3><p>At closing, the cashier records how many notes and coins of each value are in the drawer.</p></li>
-          <li><h3>Compare</h3><p>DrawerCheck works out the expected cash from the register's records, then compares it with the count.</p></li>
-          <li><h3>Review</h3><p>Open a drawer to see its calculation and any leads. A lead is a reason to check the records, not a finding about anyone.</p></li>
+          <li><h3>Count</h3><p>Count the bills and coins left in the drawer at closing, grouped by denomination.</p></li>
+          <li><h3>Compare</h3><p>Calculate expected cash from the register totals, cash movements, and safe drops, then measure the difference.</p></li>
+          <li><h3>Review</h3><p>Open any drawer to inspect the calculation and any flagged items. Flags highlight records to verify, not conclusions about staff.</p></li>
         </ol>
       </section>
     </section>
 
-    <section id="view-prepare" class="view" aria-labelledby="prepare-heading" data-title="Prepare your files | DrawerCheck" hidden>
+    <section id="view-prepare" class="view" aria-labelledby="prepare-heading" data-title="Prepare files | DrawerCheck" hidden>
       {{ breadcrumbs("Prepare files") }}
 
       <div class="error-summary" id="error-summary" tabindex="-1" hidden>
         <div role="alert">
-          <h2>There is a problem with your files</h2>
+          <h2>Review the file errors below</h2>
           <ul id="error-list"></ul>
         </div>
       </div>
 
-      <h1 id="prepare-heading" tabindex="-1">Prepare your files</h1>
-      <p class="lead">DrawerCheck needs seven CSV files, one for each kind of record. Use the examples below to make your own fictional records.</p>
+      <h1 id="prepare-heading" tabindex="-1">Prepare files</h1>
+      <p class="lead">Upload all seven CSV files below to run a reconciliation. Use the sample downloads as templates for fictional records.</p>
 
       <div class="work-layout">
         <ol class="prepare-steps work-main">
           <li>
-            <h2 id="files-heading">Add the seven files</h2>
+            <h2 id="files-heading">Add all seven CSV files</h2>
             <div class="chooser" id="file-drop">
-              <p>Drop your demo CSVs here, or choose them.</p>
+              <p>Drop CSV files here, or browse from your device.</p>
               <input type="file" id="file-input" class="visually-hidden file-input" multiple accept=".csv,text/csv" aria-describedby="chooser-hint chooser-privacy">
               <label for="file-input" class="button button-secondary">Choose files</label>
-              <p class="hint" id="chooser-hint">You can choose all seven at once. Choosing a file with the same name again replaces it.</p>
-              <p class="hint" id="chooser-privacy">Use example data only. Files are checked and then deleted; nothing is saved.</p>
+              <p class="hint" id="chooser-hint">You can select all seven files at once. Uploading a file with the same name replaces the previous copy.</p>
+              <p class="hint" id="chooser-privacy">Fictional data only. Files are deleted after processing, and nothing is saved.</p>
               <div class="chooser-notes" id="chooser-notes" aria-live="polite"></div>
             </div>
 
@@ -144,40 +144,40 @@
 
           </li>
           <li>
-            <h2>Check the files</h2>
-            <p>Ready means added. Check my files checks the contents.</p>
+            <h2>Validate and run</h2>
+            <p>Ready means a file has been selected. Select Check files to validate its contents and run the reconciliation.</p>
             <div class="actions">
-              <button type="button" class="button button-primary" id="check-files" aria-describedby="files-progress" data-busy-text="Checking your files...">Check my files</button>
+              <button type="button" class="button button-primary" id="check-files" aria-describedby="files-progress" data-busy-text="Checking files...">Check files</button>
               <button type="button" class="button button-secondary" id="prepare-cancel" hidden>Cancel</button>
             </div>
             <p class="hint" id="files-progress" aria-live="polite" data-template="{ready} of {total} files ready.">0 of {{ files|length }} files ready. {{ messages["needed"].format(names=files|join(", ")) }}</p>
-            <p class="waiting-slow" id="prepare-slow" hidden>The demo server may be waking up. This usually takes about a minute.</p>
+            <p class="waiting-slow" id="prepare-slow" hidden>The demo server is waking up. This usually takes about a minute.</p>
             <div class="request-error" id="prepare-error" role="alert" data-retry="Try again"></div>
 
           </li>
         </ol>
         <aside class="work-help" aria-labelledby="file-help-heading">
-          <h2 id="file-help-heading">Not sure what goes in a file?</h2>
-          <p>Each Example link downloads that file with fictional records and the column names to keep.</p>
+          <h2 id="file-help-heading">Sample files and formatting</h2>
+          <p>Each Example link downloads that CSV with the required column headers and fictional rows.</p>
           <details class="help">
-            <summary>How to prepare your files</summary>
+            <summary>Formatting requirements</summary>
             <ul>
-              <li>Keep each file name exactly as listed, and keep the column names in the first row.</li>
-              <li>Write money with two decimal places and no dollar sign or commas, such as 1250.75.</li>
-              <li>Write dates as 2026-09-03 and times as 2026-09-03T08:00:00.</li>
-              <li>Use the same IDs in every file. For example, each shift's cashier_id must also appear in cashiers.csv.</li>
-              <li>Save from your spreadsheet as CSV UTF-8.</li>
+              <li>Keep each filename exactly as shown, and leave column names unchanged in row 1.</li>
+              <li>Enter money with two decimal places and no dollar sign or commas (for example, 1250.75).</li>
+              <li>Format dates as 2026-09-03 and timestamps as 2026-09-03T08:00:00.</li>
+              <li>Match IDs across files; for example, every shift's cashier_id must exist in cashiers.csv.</li>
+              <li>Export spreadsheets as CSV UTF-8.</li>
             </ul>
           </details>
           <details class="help">
-            <summary>Limits for this demo</summary>
+            <summary>Upload limits</summary>
             <ul>
-              <li>All seven files together: up to {{ max_upload_bytes // 1048576 }} MiB ({{ "{:,}".format(max_upload_bytes) }} bytes), including a little space the browser adds when sending.</li>
-              <li>Up to {{ "{:,}".format(row_limits["registers.csv"]) }} registers and {{ "{:,}".format(row_limits["cashiers.csv"]) }} people.</li>
+              <li>Combined upload size: up to {{ max_upload_bytes // 1048576 }} MiB ({{ "{:,}".format(max_upload_bytes) }} bytes), including minor multipart form overhead.</li>
+              <li>Up to {{ "{:,}".format(row_limits["registers.csv"]) }} registers and {{ "{:,}".format(row_limits["cashiers.csv"]) }} cashiers.</li>
               <li>Up to {{ "{:,}".format(row_limits["shifts.csv"]) }} shifts, {{ "{:,}".format(row_limits["safe_drops.csv"]) }} safe drops, and {{ "{:,}".format(row_limits["bank_deposits.csv"]) }} bank deposits.</li>
-              <li>Each value: up to {{ max_field_characters }} characters.</li>
+              <li>Maximum field length: {{ max_field_characters }} characters.</li>
             </ul>
-            <p>These limits keep the free demo responsive. They are not rules for real stores.</p>
+            <p>These limits keep the hosted demo responsive and do not reflect real store constraints.</p>
           </details>
         </aside>
       </div>
@@ -192,14 +192,14 @@
         <div>
           <p class="summary-label">Full run</p>
           <h2 id="summary-headline"
-              data-empty="No drawers in this run."
-              data-one="{affected} of {checked} drawer has leads to check."
-              data-many="{affected} of {checked} drawers have leads to check."></h2>
+              data-empty="No drawers found in this run."
+              data-one="{affected} of {checked} drawer has review leads."
+              data-many="{affected} of {checked} drawers have review leads."></h2>
           <p><span data-fact="drawer_leads_total"></span> <span data-one="drawer lead," data-many="drawer leads,"></span>
             <span data-fact="whole_day_leads_total"></span> <span data-one="whole-day lead on" data-many="whole-day leads on"></span>
             <span data-fact="whole_day_lead_days"></span> <span data-one="date." data-many="dates."></span></p>
           <p class="summary-clear"><strong><svg id="summary-tick" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="m5 17 7 7L27 7" pathLength="1"/></svg><span data-fact="drawers_without_leads"></span> <span data-one="drawer with no leads" data-many="drawers with no leads"></span></strong>
-            <span>A balanced drawer can still have a record to check.</span></p>
+            <span>A balanced drawer can still have a record issue to check.</span></p>
         </div>
         <table class="tape" id="status-counts">
           <caption>Drawer status</caption>
@@ -209,7 +209,7 @@
 
       <div class="work-layout">
         <div class="filters" id="filters">
-          <h2>Show</h2>
+          <h2>Filters</h2>
           <div class="field">
             <label for="filter-date">Date</label>
             <select id="filter-date" data-all="All dates"></select>
@@ -222,12 +222,12 @@
 
         <div class="work-main">
           <h2 id="leads-heading">Review leads</h2>
-          <p class="hint" id="leads-intro">A lead is something in the records worth checking. It is not a finding about anyone.</p>
+          <p class="hint" id="leads-intro">Leads highlight records worth a second look; they are not conclusions about staff.</p>
           <p class="hint" id="filter-status" aria-live="polite"
              data-all="Showing all leads."
-             data-level="Showing leads marked {level}. Each drawer and date keeps its highest level from the full run."
-             data-date="Showing all leads on {date}."
-             data-both="Showing leads marked {level} on {date}. Each drawer and date keeps its highest level from the full run."></p>
+             data-level="Showing {level} leads. Drawers and dates retain their highest full-run level."
+             data-date="Showing all leads for {date}."
+             data-both="Showing {level} leads for {date}. Drawers and dates retain their highest full-run level."></p>
           <div id="lead-list" role="group" aria-labelledby="leads-heading"
               data-whole-day="Whole-day leads" data-matching="Matching drawers"
               data-title="Register {register}, {date}" data-difference="Difference"
@@ -237,43 +237,43 @@
               data-lead="lead" data-leads="leads"
               data-subset="{shown} of {total} leads"
               data-to-days="Go to whole-day leads" data-to-drawers="Go to drawer leads" data-day-drawers="Drawers on {date}:"></div>
-          <p id="no-leads" hidden>No leads found by these checks.</p>
+          <p id="no-leads" hidden>No leads were raised by these checks.</p>
           <div id="no-matches" hidden>
-            <p>No leads match these filters.</p>
+            <p>No leads match the selected filters.</p>
             <a class="button button-secondary" href="#/results" data-role="clear-filters">Show all leads</a>
           </div>
         </div>
         <div class="downloads" role="group" aria-labelledby="downloads-heading">
-          <h2 id="downloads-heading" class="downloads-heading">Keep a copy</h2>
+          <h2 id="downloads-heading" class="downloads-heading">Export report</h2>
           <div class="actions">
             <button type="button" class="button button-secondary" data-report="html">Web page (.html)</button>
             <button type="button" class="button button-secondary" data-report="csv">Spreadsheet (.csv)</button>
             <button type="button" class="button button-secondary" data-report="text">Text (.txt)</button>
           </div>
-          <p class="hint">Results disappear when you refresh or close this page. Download a report to keep a copy.</p>
+          <p class="hint">Results clear when you refresh or close this tab. Export a report to save a copy.</p>
         </div>
 
         <details class="help levels-help">
-          <summary>What the levels mean</summary>
+          <summary>Review levels</summary>
           <dl class="definitions">
             <dt>Needs review</dt>
-            <dd>A person should look at these records and recount the cash where possible.</dd>
+            <dd>Review the source records and recount the drawer where possible.</dd>
             <dt>Check</dt>
-            <dd>Worth a closer look, at a lower priority than Needs review.</dd>
+            <dd>Worth confirming, though lower priority than Needs review.</dd>
             <dt>Note</dt>
-            <dd>Background that may help explain another lead, such as a difference that equals exactly one bill.</dd>
+            <dd>Context that may explain another lead, such as a difference matching a single bill.</dd>
           </dl>
         </details>
       </div>
 
-      <h2 id="more-detail-heading">More detail</h2>
+      <h2 id="more-detail-heading">Additional detail</h2>
       <details class="help">
-        <summary>Lead counts for the full run<span class="help-preview">Lead totals, separate from drawer counts.</span></summary>
+        <summary>Lead counts for the full run<span class="help-preview">Total leads by level, separate from drawer counts.</span></summary>
         <p><span data-fact="leads_total"></span> <span data-one="lead total:" data-many="leads total:"></span> <span id="severity-chips"></span></p>
       </details>
 
       <details class="help" id="day-details">
-        <summary>Totals by day<span class="help-preview">Drawers and expected bank deposit by date.</span></summary>
+        <summary>Totals by day<span class="help-preview">Drawer counts and expected bank deposits by date.</span></summary>
         <div class="table-scroll" role="region" aria-labelledby="day-caption" tabindex="0">
           <table class="data-table" id="day-table">
             <caption id="day-caption">Drawers and expected bank deposit for each day</caption>
@@ -295,8 +295,8 @@
       </details>
 
       <details class="help" id="cashier-details">
-        <summary>Totals by cashier<span class="help-preview">Known differences and missing records by cashier ID.</span></summary>
-        <p class="hint">These totals describe records, not people. They include every known difference, even small ones counted as balanced. Drawers with missing records or still open are left out of the money totals.</p>
+        <summary>Totals by cashier<span class="help-preview">Known differences and missing records grouped by cashier ID.</span></summary>
+        <p class="hint">These figures summarize records, not individual performance. Every known difference is included, even amounts within the balanced tolerance. Open and incomplete drawers are excluded from currency totals.</p>
         <div class="table-scroll" role="region" aria-labelledby="cashier-caption" tabindex="0">
           <table class="data-table" id="cashier-table">
             <caption id="cashier-caption">Known differences for each cashier ID</caption>
@@ -318,8 +318,8 @@
       </details>
 
       <details class="help" id="drawer-list-details">
-        <summary>All drawers<span class="help-preview">Every drawer, including those without leads.</span></summary>
-        <p class="hint">Every drawer in these results, including balanced ones. Open any drawer to see its calculation.</p>
+        <summary>All drawers<span class="help-preview">Full drawer list, including drawers with no leads.</span></summary>
+        <p class="hint">Every drawer from this run, including balanced shifts. Select any row to inspect its calculation.</p>
         <div class="table-scroll" role="region" aria-labelledby="drawer-list-caption" tabindex="0">
           <table class="data-table" id="drawer-table">
             <caption id="drawer-list-caption">Every drawer, its status, and its cash difference</caption>
@@ -361,21 +361,21 @@
 
       <div class="drawer-grid" id="drawer-grid" data-unknown="unknown">
         <div>
-          <h2 id="tape-heading">How expected cash is worked out</h2>
+          <h2 id="tape-heading">Expected cash calculation</h2>
           <div class="tape-region" role="region" aria-labelledby="tape-heading" tabindex="0">
             <figure class="tape-figure">
               <div class="tape-paper">
                 {% call tape("drawer", explain=true, caption_class="visually-hidden") -%}
-                  Drawer tape. Select a line's name to see what it means.
+                  Drawer tape. Select any line label for its definition.
                 {%- endcall %}
               </div>
-              <figcaption>Ticked values are available for this calculation. A zero for safe drops does not prove a source row was supplied.</figcaption>
+              <figcaption>Checkmarks show inputs available for this calculation. A $0.00 safe-drop total does not guarantee a drop row was supplied.</figcaption>
             </figure>
           </div>
           <p class="note" id="tape-note"
-             data-open="This drawer is still open, so it has no closing count or difference yet."
-             data-no-pos="Expected cash is unknown because the register's sales totals are missing."
-             data-no-count="Counted cash is unknown because no cash count was recorded. It is not treated as $0.00."></p>
+             data-open="This drawer is still open, so no closing count or difference exists yet."
+             data-no-pos="Expected cash is unknown because register sales totals are missing."
+             data-no-count="Counted cash is unknown because no cash count was recorded. Missing counts are not treated as $0.00."></p>
         </div>
 
         <div>
@@ -400,37 +400,37 @@
           </table>
           </div>
           <button id="count-toggle" type="button" class="button button-secondary" aria-expanded="false" aria-controls="count-rows" hidden
-                  data-open="Show bills and coins with none counted" data-close="Hide bills and coins with none counted">Show bills and coins with none counted</button>
+                  data-open="Show zero-quantity lines" data-close="Hide zero-quantity lines">Show zero-quantity lines</button>
           <p class="note" id="count-missing" hidden
-             data-none="No cash count was recorded for this drawer, so there is no count sheet. Counted cash is unknown, not $0.00."
-             data-open="This drawer is still open, so it has not been counted yet."></p>
+             data-none="No cash count was recorded for this drawer, so counted cash is unknown rather than $0.00."
+             data-open="This drawer is still open and has not been counted."></p>
         </div>
       </div>
 
-      <h2 id="drawer-leads-heading">What to look at</h2>
+      <h2 id="drawer-leads-heading">Review leads</h2>
       <ol class="lead-list" id="drawer-leads" aria-labelledby="drawer-leads-heading"></ol>
-      <p id="drawer-no-leads" hidden>This drawer has no leads.</p>
+      <p id="drawer-no-leads" hidden>No leads for this drawer.</p>
 
       <div id="day-leads-block" hidden>
-        <h2 id="day-leads-heading">Leads for the whole day</h2>
-        <p class="hint">These cover every drawer on this date, such as the bank deposit.</p>
+        <h2 id="day-leads-heading">Whole-day leads</h2>
+        <p class="hint">Applies across every drawer on this date, such as the daily bank deposit.</p>
         <ol class="lead-list" id="day-leads" aria-labelledby="day-leads-heading"></ol>
       </div>
 
-      <h2>More about this drawer</h2>
+      <h2>Additional details</h2>
       <details class="help">
-        <summary>How the limits work<span class="help-preview">The tolerance and review limit for this drawer.</span></summary>
+        <summary>Thresholds<span class="help-preview">Balanced tolerance and review limit for this drawer.</span></summary>
         <p id="limits-text"
-           data-template="A difference of {tolerance} or less counts as balanced. On this drawer, a difference of {review} or more needs review; this limit depends on the drawer's cash sales."
-           data-unknown="A difference of {tolerance} or less counts as balanced. The review limit for this drawer is unknown because its sales totals are missing."></p>
+           data-template="Differences of {tolerance} or less count as balanced. For this drawer, differences of {review} or more require review based on its cash sales."
+           data-unknown="Differences of {tolerance} or less count as balanced. The review limit cannot be calculated because sales totals are missing."></p>
       </details>
       <details class="help">
-        <summary>How this drawer adds to the bank deposit<span class="help-preview">Counted cash, safe drops, and retained float.</span></summary>
+        <summary>Bank deposit contribution<span class="help-preview">Counted cash, safe drops, and retained float.</span></summary>
         <p id="deposit-text"
-           data-template="This drawer adds {contribution} to the expected bank deposit for {date}: counted cash {counted}, plus safe drops {drops}, minus {retained} left in the drawer for the next shift. The whole day's expected deposit is {daily}."
-           data-open="This drawer is still open, so its part of the bank deposit cannot be worked out yet, and the day's expected deposit is unknown."
-           data-no-count="This drawer's part of the bank deposit is unknown because no cash count was recorded, so the day's expected deposit is unknown too."
-           data-day-incomplete="This drawer was counted, but the whole day's expected bank deposit is unknown because some of that day's records are missing, inconsistent, or still open. So this drawer's share is not calculated."></p>
+           data-template="This drawer contributes {contribution} to the expected deposit for {date}: {counted} counted plus {drops} in safe drops, minus {retained} retained for the next shift. The combined expected deposit for the day is {daily}."
+           data-open="This drawer is still open, so its deposit contribution and the day's expected deposit cannot be calculated yet."
+           data-no-count="This drawer's deposit contribution is unknown because no cash count was recorded, leaving the day's expected deposit unknown."
+           data-day-incomplete="Although this drawer was counted, the day's expected bank deposit cannot be calculated because other records for that date are missing, inconsistent, or still open."></p>
       </details>
       <div class="actions">
         <a id="next-drawer" class="button button-primary" href="#/results" hidden>Next drawer with leads</a>
@@ -440,8 +440,8 @@
 
     <section id="view-missing" class="view" aria-labelledby="missing-heading" data-title="Drawer not found | DrawerCheck" hidden>
       {{ breadcrumbs("Drawer not found", from_results=true) }}
-      <h1 id="missing-heading" tabindex="-1">This drawer is not in the current results</h1>
-      <p class="lead" id="missing-code" data-template="No drawer with the code {code} was checked in these results. The address may come from another check."></p>
+      <h1 id="missing-heading" tabindex="-1">Drawer not found in current results</h1>
+      <p class="lead" id="missing-code" data-template="Drawer {code} is not part of the active run. This link may belong to an earlier check."></p>
       <a class="button button-secondary" href="#/results" data-role="back-to-results">Back to results</a>
     </section>
 
@@ -449,36 +449,36 @@
       {{ breadcrumbs("Close a drawer") }}
       <div class="error-summary" id="close-summary" tabindex="-1" hidden>
         <div role="alert">
-          <h2>Some entries need fixing</h2>
+          <h2>Review the highlighted fields</h2>
           <ul id="close-problems"></ul>
         </div>
       </div>
       <h1 id="close-heading" tabindex="-1">Close a drawer</h1>
-      <p class="lead">Count the cash first, then copy the figures from the shift slip, register report, and safe drop log. DrawerCheck works out the expected cash when you check the drawer.</p>
-      <p class="note">Use made-up figures only. This demo is not for real store records, and nothing you enter is saved.</p>
+      <p class="lead">Enter the closing cash count along with figures from the shift slip, register report, and safe drop log. Expected cash is calculated when you run the check.</p>
+      <p class="note">Use fictional figures only. Do not enter real store records; nothing entered here is saved.</p>
 
       <form class="work-layout" id="close-form" novalidate>
         <ol class="prepare-steps work-main">
           <li>
-            <h2>Copy the shift slip</h2>
+            <h2>Shift details</h2>
             <div class="field-grid">
               <div class="field"><label for="close-date">Business date</label><input type="date" id="close-date" data-field="business_date"></div>
               <div class="field"><label for="close-register">Register</label><input id="close-register" data-field="register_id" autocomplete="off" spellcheck="false"></div>
               <div class="field"><label for="close-cashier">Cashier ID</label><input id="close-cashier" data-field="cashier_id" autocomplete="off" spellcheck="false"></div>
-              <div class="field"><label for="close-float">Starting cash</label><input id="close-float" data-field="opening_float" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
-              <div class="field"><label for="close-opened">Drawer opened</label><input type="datetime-local" id="close-opened" data-field="opened_at"></div>
-              <div class="field"><label for="close-closed">Drawer closed</label><input type="datetime-local" id="close-closed" data-field="closed_at"></div>
+              <div class="field"><label for="close-float">Opening float</label><input id="close-float" data-field="opening_float" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
+              <div class="field"><label for="close-opened">Opened</label><input type="datetime-local" id="close-opened" data-field="opened_at"></div>
+              <div class="field"><label for="close-closed">Closed</label><input type="datetime-local" id="close-closed" data-field="closed_at"></div>
             </div>
             <label class="choice"><input type="checkbox" id="times-missing"> Times not available</label>
-            <p class="hint" id="money-hint">Write money with two decimal places and no dollar sign or commas, such as 1316.40.</p>
+            <p class="hint" id="money-hint">Enter money with two decimal places and no dollar sign or commas (for example, 1316.40).</p>
           </li>
           <li>
-            <h2>Count the cash</h2>
-            <p>Count every bill and coin in the drawer, including the starting cash. Write 0 on lines with none.</p>
+            <h2>Cash count</h2>
+            <p>Count every bill and coin in the drawer, including the opening float. Enter 0 for denominations with none.</p>
             <div class="sheet-paper entry-paper">
               <table class="count-sheet count-entry">
                 <caption>Count sheet</caption>
-                <thead><tr><th scope="col">Bill or coin</th><th scope="col">How many</th></tr></thead>
+                <thead><tr><th scope="col">Bill or coin</th><th scope="col">Quantity</th></tr></thead>
                 <tbody>
                   {% for key, name in count_lines %}
                   <tr><th scope="row"><label for="count-{{ loop.index }}">{{ name }}</label></th><td><input id="count-{{ loop.index }}" data-field="counts.{{ key }}" inputmode="numeric" autocomplete="off" spellcheck="false"></td></tr>
@@ -486,30 +486,30 @@
                 </tbody>
               </table>
             </div>
-            <p class="hint">Line totals and the counted cash appear after the check.</p>
+            <p class="hint">Line totals and counted cash are calculated after you run the check.</p>
           </li>
           <li>
-            <h2>Copy the register report</h2>
+            <h2>Register report</h2>
             <fieldset class="field" data-field="register_report" id="report-group">
-              <legend>Do you have the register report?</legend>
+              <legend>Is the register report available?</legend>
               <div class="choices">
                 <label class="choice"><input type="radio" name="report" value="yes" id="report-yes"> Yes</label>
                 <label class="choice"><input type="radio" name="report" value="no" id="report-no"> Not available</label>
               </div>
             </fieldset>
             <div class="field-grid" id="report-figures" hidden>
-              <div class="field"><label for="close-sales">Cash sales, before refunds</label><input id="close-sales" data-field="register_report.cash_sales" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
+              <div class="field"><label for="close-sales">Cash sales (before refunds)</label><input id="close-sales" data-field="register_report.cash_sales" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
               <div class="field"><label for="close-refunds">Cash refunds</label><input id="close-refunds" data-field="register_report.cash_refunds" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
-              <div class="field"><label for="close-paid-in">Paid in</label><input id="close-paid-in" data-field="register_report.paid_ins" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
-              <div class="field"><label for="close-paid-out">Paid out, not safe drops</label><input id="close-paid-out" data-field="register_report.paid_outs" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
+              <div class="field"><label for="close-paid-in">Paid-ins</label><input id="close-paid-in" data-field="register_report.paid_ins" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
+              <div class="field"><label for="close-paid-out">Paid-outs (excluding safe drops)</label><input id="close-paid-out" data-field="register_report.paid_outs" inputmode="decimal" autocomplete="off" aria-describedby="money-hint"></div>
             </div>
           </li>
           <li>
-            <h2>Copy the safe drop log</h2>
+            <h2>Safe drops</h2>
             <fieldset class="field" data-field="safe_drops" id="drops-group">
-              <legend>Were there safe drops this shift?</legend>
+              <legend>Were safe drops made during this shift?</legend>
               <div class="choices">
-                <label class="choice"><input type="radio" name="drops" value="list" id="drops-list"> Yes, list them</label>
+                <label class="choice"><input type="radio" name="drops" value="list" id="drops-list"> Yes, enter drops</label>
                 <label class="choice"><input type="radio" name="drops" value="none" id="drops-none"> No safe drops this shift</label>
                 <label class="choice"><input type="radio" name="drops" value="missing" id="drops-missing"> Drop log not available</label>
               </div>
@@ -520,29 +520,29 @@
             </div>
           </li>
           <li>
-            <h2>Check the drawer</h2>
+            <h2>Run check</h2>
             <div class="actions">
-              <button type="submit" class="button button-primary" id="check-drawer" data-busy-text="Checking the drawer...">Check this drawer</button>
+              <button type="submit" class="button button-primary" id="check-drawer" data-busy-text="Checking drawer...">Check drawer</button>
               <button type="button" class="button button-secondary" id="close-cancel" hidden>Cancel</button>
             </div>
-            <p class="hint">Your entries stay on this page until you refresh or close it.</p>
-            <p class="waiting-slow" id="close-slow" hidden>The demo server may be waking up. This usually takes about a minute.</p>
+            <p class="hint">Entries stay on this page until you refresh or close the tab.</p>
+            <p class="waiting-slow" id="close-slow" hidden>The demo server is waking up. This usually takes about a minute.</p>
             <div class="request-error" id="close-error" role="alert" data-retry="Try again"></div>
           </li>
         </ol>
         <aside class="work-help" aria-labelledby="close-help-heading">
-          <h2 id="close-help-heading">Where each figure comes from</h2>
+          <h2 id="close-help-heading">Field reference</h2>
           <dl class="definitions">
             <dt>Shift slip</dt>
-            <dd>The business date, register, cashier ID, opening and closing times, and starting cash.</dd>
+            <dd>Business date, register, cashier ID, opening and closing times, and opening float.</dd>
             <dt>Cash sales</dt>
-            <dd>The report's cash sales total before refunds. Enter refunds on their own line.</dd>
-            <dt>Paid out</dt>
-            <dd>Cash taken out to pay for something. Safe drops never go here.</dd>
+            <dd>Total cash sales before refunds. Enter cash refunds separately.</dd>
+            <dt>Paid-outs</dt>
+            <dd>Cash removed to pay expenses. Do not include safe drops here.</dd>
             <dt>Safe drops</dt>
-            <dd>Cash moved to the safe during the shift. Enter each bag from the drop log.</dd>
+            <dd>Cash transferred from the drawer to the safe during the shift.</dd>
             <dt>Card sales</dt>
-            <dd>Not needed. Cards put no cash in the drawer.</dd>
+            <dd>Not needed because card payments do not affect drawer cash.</dd>
           </dl>
         </aside>
       </form>
@@ -552,12 +552,12 @@
       {{ breadcrumbs("Review a drawer") }}
       <h1 id="review-heading" tabindex="-1">Review a drawer</h1>
       <div id="review-empty">
-        <p class="lead">There is no checked drawer to review yet.</p>
+        <p class="lead">No drawer has been checked yet.</p>
         <a class="button button-secondary" href="#/close">Close a drawer</a>
       </div>
       <div id="review-body" hidden>
         <p class="lead" id="review-about" data-template="Register {register}, {date}. Cashier ID {cashier}. Opened {opened}, closed {closed}."></p>
-        <p class="note" id="review-stale" role="status" hidden>The recount or sign-off changed. Check again to see the updated result.</p>
+        <p class="note" id="review-stale" role="status" hidden>Recount or sign-off entries changed. Run the check again to update these results.</p>
         <div id="review-result">
           <dl class="outcome-strip" id="review-outcome" aria-label="Drawer outcome">
             <div><dt>Expected cash</dt><dd data-review="expected"></dd></div>
@@ -569,8 +569,8 @@
             <h2 id="compare-heading">First count and recount</h2>
             <div class="table-scroll" role="region" aria-labelledby="compare-heading" tabindex="0">
               <table class="data-table">
-                <caption>Both counts against the same expected cash, from this check. The checks use the recount.</caption>
-                <thead><tr><td></td><th scope="col">First count</th><th scope="col">Recount, used for the checks</th></tr></thead>
+                <caption>Both counts are compared against the same expected cash. Checks and leads use the recount.</caption>
+                <thead><tr><td></td><th scope="col">First count</th><th scope="col">Recount (used for checks)</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">Counted cash</th><td class="money" data-compare="first-counted"></td><td class="money" data-compare="recount-counted"></td></tr>
                   <tr><th scope="row">Difference</th><td class="money" data-compare="first-difference"></td><td class="money" data-compare="recount-difference"></td></tr>
@@ -582,15 +582,15 @@
 
           <div class="drawer-grid">
             <div>
-              <h2 id="review-tape-heading">How expected cash is worked out</h2>
+              <h2 id="review-tape-heading">Expected cash calculation</h2>
               <div class="tape-region" role="region" aria-labelledby="review-tape-heading" tabindex="0">
                 <div class="tape-paper">
                   {% call tape("review", explain=true, caption_class="visually-hidden") -%}
-                    Drawer tape. Select a line's name to see what it means.
+                    Drawer tape. Select any line label for its definition.
                   {%- endcall %}
                 </div>
               </div>
-              <p class="note" id="review-no-report" hidden>Expected cash is unknown because the register report was not available.</p>
+              <p class="note" id="review-no-report" hidden>Expected cash is unknown because no register report was supplied.</p>
             </div>
             <div>
               <h2 id="review-count-heading" data-first="Count sheet" data-recount="Count sheet: recount">Count sheet</h2>
@@ -613,38 +613,38 @@
             </div>
           </div>
 
-          <h2 id="review-leads-heading">What to look at</h2>
+          <h2 id="review-leads-heading">Review leads</h2>
           <ol class="lead-list" id="review-leads" aria-labelledby="review-leads-heading"></ol>
-          <p id="review-no-leads" hidden>This drawer has no leads from the checks that ran.</p>
+          <p id="review-no-leads" hidden>No leads from the checks that ran.</p>
 
-          <h2 id="coverage-heading">Which checks ran</h2>
-          <p class="hint">One drawer on its own cannot show patterns over time or a whole day's bank deposit.</p>
+          <h2 id="coverage-heading">Check coverage</h2>
+          <p class="hint">A single drawer cannot detect multi-shift patterns or verify a full day's bank deposit.</p>
           <ul class="lead-list" id="coverage" aria-labelledby="coverage-heading"
               data-ran_no_lead="Ran, no lead" data-ran_lead="Ran, lead found" data-not_run="Not run"
               data-checked="Checked" data-unavailable="Could not be checked"></ul>
-          <h2>Keep a copy</h2>
-          <p>Download the checked figures, both counts if there was a recount, and which checks ran. Open the file offline and use your browser's Print command for a paper copy.</p>
+          <h2>Download closing sheet</h2>
+          <p>Save an offline HTML snapshot with the checked figures, both counts if recounted, and check coverage. Use your browser's Print command for a paper copy.</p>
           <button type="button" class="button button-secondary" id="download-closing">Download closing sheet (.html)</button>
-          <p class="hint">Later edits are not included in an earlier download. Download again after checking any changes. Refreshing or closing this page removes the result.</p>
+          <p class="hint">Earlier downloads do not update after edits. Download a new copy after rechecking; refreshing or closing this tab clears the results.</p>
         </div>
 
-        <h2 id="signoff-heading">Recount and sign off</h2>
+        <h2 id="signoff-heading">Recount and sign-off</h2>
         <div class="error-summary" id="review-summary" tabindex="-1" hidden>
           <div role="alert">
-            <h2>Some entries need fixing</h2>
+            <h2>Review the highlighted fields</h2>
             <ul id="review-problems"></ul>
           </div>
         </div>
         <form id="signoff-form" class="field-grid" novalidate>
           <h3>Recount</h3>
-          <p>If the difference needs a second look, count the drawer again from the start. The first count is kept, and the checks use the recount.</p>
+          <p>If the difference warrants a second count, recount the drawer from scratch. The initial count is preserved while checks use the recount.</p>
           <div>
-            <button type="button" class="button button-secondary" id="recount-toggle" aria-expanded="false" aria-controls="recount-sheet" data-add="Add a recount" data-remove="Remove the recount">Add a recount</button>
+            <button type="button" class="button button-secondary" id="recount-toggle" aria-expanded="false" aria-controls="recount-sheet" data-add="Add recount" data-remove="Remove recount">Add recount</button>
           </div>
           <div class="sheet-paper entry-paper" id="recount-sheet" hidden>
             <table class="count-sheet count-entry">
               <caption>Recount</caption>
-              <thead><tr><th scope="col">Bill or coin</th><th scope="col">How many</th></tr></thead>
+              <thead><tr><th scope="col">Bill or coin</th><th scope="col">Quantity</th></tr></thead>
               <tbody>
                 {% for key, name in count_lines %}
                 <tr><th scope="row"><label for="recount-{{ loop.index }}">{{ name }}</label></th><td><input id="recount-{{ loop.index }}" data-field="recount.{{ key }}" inputmode="numeric" autocomplete="off" spellcheck="false"></td></tr>
@@ -652,20 +652,20 @@
               </tbody>
             </table>
           </div>
-          <h3>Sign off</h3>
-          <p>A difference of {{ signoff_limit }} or more needs a verifier ID and a note. The ID is typed text: it is not a login or a signature, and nobody is checked against it.</p>
-          <div class="field"><label for="signoff-verifier">Verifier ID (not checked)</label><input id="signoff-verifier" data-field="verifier_id" autocomplete="off" spellcheck="false"></div>
-          <div class="field signoff-note"><label for="signoff-note">Note</label><textarea id="signoff-note" data-field="variance_note" rows="3" maxlength="256" aria-describedby="note-hint"></textarea><p class="hint" id="note-hint">Say what was checked, in plain facts. Do not blame anyone.</p></div>
+          <h3>Sign-off</h3>
+          <p>Differences of {{ signoff_limit }} or more require a verifier ID and note. The verifier ID is plain text only; it is not a login, signature, or identity check.</p>
+          <div class="field"><label for="signoff-verifier">Verifier ID (unverified text)</label><input id="signoff-verifier" data-field="verifier_id" autocomplete="off" spellcheck="false"></div>
+          <div class="field signoff-note"><label for="signoff-note">Note</label><textarea id="signoff-note" data-field="variance_note" rows="3" maxlength="256" aria-describedby="note-hint"></textarea><p class="hint" id="note-hint">Document what was verified factually without attributing fault.</p></div>
           <div class="actions">
-            <button type="submit" class="button button-primary" id="check-again" data-busy-text="Checking again...">Check again</button>
+            <button type="submit" class="button button-primary" id="check-again" data-busy-text="Rechecking...">Recheck drawer</button>
             <button type="button" class="button button-secondary" id="review-cancel" hidden>Cancel</button>
           </div>
-          <p class="waiting-slow" id="review-slow" hidden>The demo server may be waking up. This usually takes about a minute.</p>
+          <p class="waiting-slow" id="review-slow" hidden>The demo server is waking up. This usually takes about a minute.</p>
           <div class="request-error" id="review-error" role="alert" data-retry="Try again"></div>
         </form>
 
-        <p><a href="#/close">Change the entries</a>. A new check from Close a drawer clears the recount and sign-off, because they applied to the old figures.</p>
-        <p class="hint">Nothing here is saved. The result, recount, and sign-off disappear when you refresh or close this page.</p>
+        <p><a href="#/close">Edit entries</a>. Running a new check from Close a drawer clears the recount and sign-off.</p>
+        <p class="hint">Nothing is saved. Results, recounts, and sign-offs clear when you refresh or close this tab.</p>
       </div>
     </section>
   </main>

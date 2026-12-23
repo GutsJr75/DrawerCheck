@@ -50,7 +50,7 @@ async function checkSheet(page, sheetSelector, field, label) {
       await enlarge(page, size);
       const start = page.locator("#view-start");
       const actions = start.locator(".actions .button:visible");
-      assert.deepEqual(await actions.allTextContents(), ["Try the example", "Explore analytics"]);
+      assert.deepEqual(await actions.allTextContents(), ["Try the demo", "View analytics"]);
       const width = await start.evaluate((el) => el.clientWidth);
       for (const action of await actions.all()) {
         assert.equal(await action.evaluate((el) => el.offsetWidth), width);

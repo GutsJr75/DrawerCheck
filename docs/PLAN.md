@@ -2,6 +2,17 @@
 
 ## Where things stand
 
+- **Website copy polish complete locally (2026-12-23).** Rewrote web-facing
+  headings, paragraphs, labels, validation messages, coverage descriptions,
+  and the closing sheet for a consistent, plain-spoken product tone without
+  changing calculations, SQL, or CSS/JS size (87,823 / 90,000 bytes).
+  Updated unit/browser assertions, regenerated the sample closing sheet,
+  and captured [copy polish screenshots](screenshots/2026-12-23-copy-polish/).
+  856 tests passed (16 opt-in Node browser cases skipped), both Ruff checks
+  passed, and Chromium 320 px / 200% text overflow checks passed. Pushing,
+  Node-driven Chrome/WebKit CI, and live Render deployment remain pending.
+  [Learning log](LEARNING_LOG.md#2026-12-23-website-copy-polish)
+
 - **Analytics UI Block 4 complete (2026-12-23).** Chrome and WebKit
   passed the browser suite, including Results at 320 px and 200% text.
   On Render, Chrome passed the example, analytics, filter and fictional
