@@ -1073,11 +1073,13 @@ main {
 
   #status-counts {
     table-layout: fixed;
+    font-size: 0.9375rem;
   }
 
   #status-counts td {
-    width: 6ch;
-    padding-left: var(--space-1);
+    width: 5ch;
+    padding-left: 0;
+    font-family: inherit;
   }
 
   #view-results .actions .button,
