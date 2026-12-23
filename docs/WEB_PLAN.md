@@ -2,6 +2,12 @@
 
 ## Where things stand
 
+- **Analytics and usability complete (2026-12-23).** Start links to the
+  report and gives the example primary placement. Results lists drawer
+  status separately from review leads and keeps date priority visible
+  under filters. Chrome and WebKit passed the browser suite, and Chrome
+  verified the public site. [Verification](LEARNING_LOG.md#2026-12-22-analytics-ui-block-4)
+
 - **Analytics report, Block 1 complete locally (2026-12-22).** Start links
   to `GET /analytics`, a separate server-rendered page. It reads only the
   packaged example figures, chart and SQL. It needs no scripts, uploads,

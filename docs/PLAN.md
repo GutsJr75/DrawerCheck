@@ -2,10 +2,13 @@
 
 ## Where things stand
 
-- **Analytics UI Block 4 (2026-12-22).** Chrome passed locally. Date
-  groups now show every distinct matching rule title and retain their
-  full-run priority under filters. [Mixed lead screenshots](screenshots/2026-12-22-analytics-block4/)
-  show two leads on the same date. WebKit and deployment checks are pending.
+- **Analytics UI Block 4 complete (2026-12-23).** Chrome and WebKit
+  passed the browser suite, including Results at 320 px and 200% text.
+  On Render, Chrome passed the example, analytics, filter and fictional
+  upload checks. Date groups list each matching rule title and keep
+  their priority under filters.
+  [Mixed lead screenshots](screenshots/2026-12-22-analytics-block4/)
+  show two leads on one date. [Verification](LEARNING_LOG.md#2026-12-22-analytics-ui-block-4)
 
 - **Analytics UI Block 3 complete locally (2026-12-22).** Results separates
   drawer status from review leads. Start and Analytics now use consistent
@@ -387,8 +390,10 @@ one.
    and overall priority visible. Buttons move focus between sections without
    replacing the filter URL. Start uses equal fact columns and more space
    between steps. Analytics pairs the weekday table with its interpretation.
-4. **Verification in progress.** Check the combined flow in Chrome and WebKit, including narrow screens,
-   enlarged text and the hosted site after deployment.
+4. **Complete.** The [Chrome and WebKit run](https://github.com/GutsJr75/DrawerCheck/actions/runs/51245209922)
+   passed after fixing the narrow Results status table. The live Chrome
+   check exercised Start through Results, Analytics and a fictional upload.
+   [Verification notes](LEARNING_LOG.md#2026-12-22-analytics-ui-block-4)
 
 ## Working agreement
 

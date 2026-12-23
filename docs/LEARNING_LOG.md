@@ -2163,7 +2163,8 @@ Start, Analytics and Results fit at nine widths from 320 to 1,280 px with
 
 - Extended browser coverage through Start, Analytics, Results and an
   upload with two whole-day rules. Dates now list each matching rule
-  title once and keep their highest priority when filtered.
+  title once and keep their highest priority when filtered. Added an
+  on-demand GitHub Actions workflow for Chrome and WebKit.
 - Learned that omitting one register makes the expected deposit unknown.
   A remaining unmatched bank entry can produce an R08 Note alongside
   the R09 missing-register lead on the same date.
@@ -2172,9 +2173,30 @@ Start, Analytics and Results fit at nine widths from 320 to 1,280 px with
 
 Local verification passed 856 tests with 16 opt-in cases skipped, both
 Ruff checks and all eight Chrome cases, including the offline download.
-The extended Results test also passed after adding the Analytics path.
 Chrome 159 showed no horizontal page overflow at 320 or 1,280 px with
 normal or 200% text on Start, Analytics, Results and Drawer. Axe 4.14.1
 reported no violations for the selected WCAG A and AA rules on those four
 views in narrow dark and wide light mode after theme transitions settled.
-This covers automated checks only. CSS and JavaScript total 87,467 bytes.
+This covers automated checks only. CSS and JavaScript total 87,823 bytes
+against the 90,000-byte limit.
+
+The first browser workflow failed during the tests. A rerun with more
+detailed assertions identified a WebKit layout overflow on Results at
+320 px and 200% text. The narrow drawer status table now reserves a
+count column and wraps its labels in the remaining width. The browser
+test still requires Results to fit its container. See the
+[enlarged text screenshots](screenshots/2026-12-23-analytics-block4/).
+On 2026-12-23, the [Chrome and WebKit workflow](https://github.com/GutsJr75/DrawerCheck/actions/runs/51245209922)
+passed on `a4c6ac9`, including the 320 px Results check with a lead open
+at 200% text. The [core matrix](https://github.com/GutsJr75/DrawerCheck/actions/runs/51245210790)
+also passed on Python 3.12, 3.13 and 3.14.
+
+Live check repeated on 2026-12-23. Chrome 159 used Playwright's request client
+through the Cloud proxy for same-origin HTTPS requests with certificate
+validation. Start, Analytics and all seven disclosures, the built-in demo,
+drawer navigation, filter restoration and a fictional CSV upload passed.
+Nine fetched assets matched `a4c6ac9` byte for byte. The site does not
+publish its server revision. The 59-shift upload retained the September 1
+deposit after removing R2, producing both a missing-register lead and an
+unmatched bank entry. The Note filter showed one of two leads while the
+overall level stayed Needs review. No real store data was used.

@@ -595,11 +595,14 @@ Libraries and tools, in plain language:
 These are the checks actually observed, with their dates. Nothing here is
 inferred from a local run.
 
-- **Analytics and Results, 2026-12-22.** Chrome 159 passed the public
-  Start, Analytics, Results and Drawer flow, including filter restoration.
-  All nine fetched static files matched `9ac131e`. The site does not expose
-  its server commit. [Core checks](https://github.com/GutsJr75/DrawerCheck/actions/runs/51179479757)
-  passed on Python 3.12, 3.13 and 3.14.
+- **Analytics and Results, 2026-12-23.** Chrome 159 passed the public
+  Start, Analytics, Results and Drawer flow, including filter restoration
+  and a fictional CSV upload. All nine fetched static files matched
+  `a4c6ac9`. The site does not expose its server commit. The
+  [core checks for that revision](https://github.com/GutsJr75/DrawerCheck/actions/runs/51245210790)
+  passed on Python 3.12, 3.13 and 3.14. The separate
+  [Chrome and WebKit run](https://github.com/GutsJr75/DrawerCheck/actions/runs/51245209922)
+  passed against the local app in CI, including Results at 320 px and 200% text.
 - **Hosted release:** on 2026-10-28 the public assets matched block 7 commit
   `62650f9`. Chrome and WebKit each passed the public example, fake upload,
   reports, and refresh checks. See the [hosted evidence](docs/M10_BLOCK7_HOSTED.md).
